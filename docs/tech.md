@@ -7,7 +7,7 @@ The stack, the constraints on it, the options that were rejected, and the lookup
 | Layer | Choice | Constraint that decided it |
 | --- | --- | --- |
 | Operating system | Ubuntu 26.04 on amd64 and arm64 | Nothing else is a target ([requirements.md](requirements.md#scope)). |
-| Machine state | [mise](https://mise.jdx.dev): `mise bootstrap`, `mise dot`, shims and tasks, from `min_version = "2026.10.23"` | `[bootstrap]` and the dotfile groups exist only in recent releases. The repository is the global mise config. |
+| Machine state | [mise](https://mise.jdx.dev): `mise bootstrap`, `mise dot`, shims and tasks, from `min_version = "2026.12.2"` | `[bootstrap]` and the dotfile groups exist only in recent releases. The repository is the global mise config. |
 | Command line | `djd`, a wrapper over mise tasks written in bash | It forces `LC_ALL=C.UTF-8` and unsets a `MISE_ENV` of your own. |
 | Scripts | bash, checked by shellcheck and `shfmt -i 4`; zsh files checked with `zsh -n` | Every file with a `sh` or `bash` shebang is linted. |
 | Shell | zsh as the login shell, bash kept working; plugins by sheldon, shortcuts by zsh-abbr, prompt by starship | `.profile` stays POSIX and starts no program. |

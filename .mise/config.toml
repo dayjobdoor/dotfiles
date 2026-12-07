@@ -1,7 +1,7 @@
 # Repo development: lint, secret scan, the image build, the desktop container, tests and local CI. Run `mise run <task>`.
 # A task that needs tools names them (`tools`, or a `#MISE tools=` header in a file task), so `mise run <task>`
 # installs only those and a job does not fetch unrelated tools. .mise/mise.lock pins their versions.
-min_version = "2026.10.23"
+min_version = "2026.12.2"
 
 [tasks.lint]
 description = "Static checks: shell, mise configs, workflows, Dockerfile, DESIGN.md, docs links, secrets (the lint:* tasks, in parallel)"

@@ -2,6 +2,10 @@
 
 What each release changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com). The versions are the GitHub releases, `X.Y.Z` tags that `tag.yaml` cuts after a green CI run on `main`; planned work is in [ROADMAP.md](ROADMAP.md). `tag.yaml` cuts the next patch release after every green push run on `main`, so a change adds its entry under the next version, or under a new `Unreleased` heading until that release exists.
 
+## Unreleased
+
+- mise 2026.12.2 (was 2026.10.23) in every pin. Its bundled aqua registry knows the Bitwarden CLI assets renamed in `cli-v2026.11.0` (`bw-bit-linux-*`); with 2026.10.23, `bitwarden = "latest"` found no asset and `full-weekly.yaml` failed every week since 2026-11-22.
+
 ## 0.0.25 (2026-11-20)
 
 - Workflows: mise-action 5.2.8 (Dependabot, #3).

@@ -1,7 +1,7 @@
 # Global mise config for every machine (linked as ~/.config/mise).
 # Modules: config.<module>.toml, selected per machine in miserc.local.toml via `djd module`.
 # [bootstrap], [dotfile_groups] and the hooks below need this release or later; djd update keeps up.
-min_version = "2026.10.23"
+min_version = "2026.12.2"
 
 [settings]
 # No lockfile on purpose: image digests pin the sandboxes. Add lockfile = true and run mise lock --global if

@@ -30,7 +30,7 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
         with:
-          version: 2026.10.23
+          version: 2026.12.2
           install: false
       - run: mise run lint:docs
 
@@ -50,6 +50,6 @@ jobs:
       # mise itself only; `mise run lint:secrets` installs gitleaks at the version pinned in .mise/mise.lock
       - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
         with:
-          version: 2026.10.23
+          version: 2026.12.2
           install: false
       - run: mise run lint:secrets

@@ -41,7 +41,7 @@ jobs:
       # mise itself only; `mise run lint` installs each check's tools, at the versions pinned in .mise/mise.lock
       - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
         with:
-          version: 2026.10.23
+          version: 2026.12.2
           install: false
       - name: Lint (shell, mise configs, workflows, Dockerfile, DESIGN.md, docs links, secrets)
         run: mise run lint
@@ -65,7 +65,7 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
         with:
-          version: 2026.10.23
+          version: 2026.12.2
           install: false
       # `docker build` loads its image into the runner's docker, whose default image store (containerd's) gzips all
       # 6.4 GB of layers and unpacks them again, about 115 s. The classic store (overlay2) takes 18 to 25 s for the same
@@ -117,7 +117,7 @@ jobs:
           sudo iptables -I DOCKER-USER -o incusbr0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
       - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
         with:
-          version: 2026.10.23
+          version: 2026.12.2
           install: false
       - name: cloud-init, install server, firewall, services, module removal
         env:
