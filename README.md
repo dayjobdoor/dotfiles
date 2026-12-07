@@ -176,7 +176,10 @@ djd secret keygen         # age key at ~/.config/djd/age.txt
 djd secret set NAME       # prompt, encrypt into the secrets module
 ```
 
-Machine-local settings (extra environment, shell additions, git identity) live in files outside the repo; [SECURITY.md](SECURITY.md#local-overrides) lists them.
+Machine-local settings (extra environment, shell additions, git identity) live in files outside the repo; [SECURITY.md](SECURITY.md#local-overrides) lists them. Two of them need a step on a machine that was set up before.
+
+- **Git identity.** Write your name and email to `user.conf`, which the git config includes last, so its values win over the shared ones: `git config --file ~/.config/git/user.conf user.name "Your Name"`, and the same for `user.email`. Do not use `git config --global`: it appends to `~/.config/git/config`, which links to a tracked file, and leaves the checkout dirty.
+- **An existing npm config.** After the `agent` module sets `NPM_CONFIG_USERCONFIG`, npm no longer reads `~/.npmrc`, and its cache moves to `~/.cache/npm`. Move the old file with `mkdir -p ~/.config/npm && mv ~/.npmrc ~/.config/npm/npmrc`, and delete the old cache with `rm -rf ~/.npm`. bun leaves its old install cache in `~/.bun/install/cache`, which you can delete too; keep the rest of `~/.bun`, which can hold bun's global packages and a bun that bun.sh installed.
 
 `djd secret set` writes into the checkout (`mise-config/config.secrets.toml`), and `djd` always acts on `~/.dotfiles`, so storing secrets needs `~/.dotfiles` to be a checkout of your own fork. To share secrets between machines:
 
@@ -216,7 +219,7 @@ To install a fork, take `install.sh` from the fork and name the fork's clone URL
 curl -fsSL https://raw.githubusercontent.com/<you>/dotfiles/main/install.sh | DJD_REPO=https://github.com/<you>/dotfiles.git sh -s -- agent
 ```
 
-The fork has no GHCR images until it publishes a release. [Publish the first release](docs/guidance.md#publish-the-first-release) lists the steps.
+The fork has no GHCR images until it publishes a release. [Publish the first release](docs/maintenance.md#publish-the-first-release) lists the steps.
 
 These places also matter:
 
@@ -242,7 +245,7 @@ mise run ci image                    # one CI job
 mise run ci --dry-run                # plan every job of ci, docs, full-weekly, tag and push, release ones included
 ```
 
-Repo tasks run through `mise run`; [repository tasks](docs/tech.md#repository-tasks) lists them. Repo tools are pinned in `.mise/mise.lock`, and [docs/guidance.md](docs/guidance.md#update-the-pinned-tools) says how to update them. [docs/testing.md](docs/testing.md) says what each CI job proves, and AGENTS.md has the rules, including where tests may run. A push or pull request that changes only Markdown, `docs/` or `llms.txt` skips `ci.yaml` and runs `docs.yaml` instead, except for `DESIGN.md` (both run) and the Markdown under `home/.config/pi` and `home/.config/omp` (only `ci.yaml` runs) ([maintenance.md](docs/maintenance.md#workflows)).
+Repo tasks run through `mise run`; [repository tasks](docs/tech.md#repository-tasks) lists them. Repo tools are pinned in `.mise/mise.lock`, and [docs/maintenance.md](docs/maintenance.md#update-the-pinned-tools) says how to update them. [docs/testing.md](docs/testing.md) says what each CI job proves, and AGENTS.md has the rules, including where tests may run. A push or pull request that changes only Markdown, `docs/` or `llms.txt` skips `ci.yaml` and runs `docs.yaml` instead, except for `DESIGN.md` (both run) and the Markdown under `home/.config/pi` and `home/.config/omp` (only `ci.yaml` runs) ([maintenance.md](docs/maintenance.md#workflows)).
 
 ## Documentation
 
@@ -254,9 +257,8 @@ Repo tasks run through `mise run`; [repository tasks](docs/tech.md#repository-ta
 | [docs/directory.md](docs/directory.md) | reference | you need to know where a file lives, which names are allowed and which paths never enter the repository |
 | [docs/problems.md](docs/problems.md) | reference | something behaves oddly, or you judge a limit such as the RDP security |
 | [docs/references.md](docs/references.md) | reference | you look for a term, the documentation of a part, or the repository of a tool |
-| [docs/guidance.md](docs/guidance.md) | how-to | you work on the repository, for example run CI, raise the mise release, update the pinned agent extensions or publish a release |
-| [docs/maintenance.md](docs/maintenance.md) | reference | you change a workflow, cut a release or need the release chain |
-| [docs/testing.md](docs/testing.md) | reference | you change a test, or need to know what a CI job proves |
+| [docs/maintenance.md](docs/maintenance.md) | reference, how-to | you change a workflow, cut or retry a release, bump a pin (desktop apps, agent extensions, repo tools, the mise release) or harden the repository settings |
+| [docs/testing.md](docs/testing.md) | reference, how-to | you change a test, need to know what a CI job proves, or run CI and the VM test locally |
 | [ROADMAP.md](ROADMAP.md) | plan | you look for planned work by horizon |
 | [CHANGELOG.md](CHANGELOG.md) | history | you want to know what a release changed |
 | [SECURITY.md](SECURITY.md) | reference | you report a vulnerability, store a secret or judge a hardening claim |

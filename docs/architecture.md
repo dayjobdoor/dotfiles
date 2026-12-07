@@ -1,6 +1,6 @@
 # Architecture
 
-This page explains how the repository is built and why. [requirements.md](requirements.md) says what it has to deliver, [tech.md](tech.md) holds the stack, the rejected options and the lookup tables, [problems.md](problems.md) lists the pitfalls, [directory.md](directory.md) says where files live, [maintenance.md](maintenance.md) describes the workflows and [testing.md](testing.md) the tests, and [guidance.md](guidance.md) has the task guides.
+This page explains how the repository is built and why. [requirements.md](requirements.md) says what it has to deliver, [tech.md](tech.md) holds the stack, the rejected options and the lookup tables, [problems.md](problems.md) lists the pitfalls, [directory.md](directory.md) says where files live, and [maintenance.md](maintenance.md) and [testing.md](testing.md) describe the workflows and the tests with the procedures for each.
 
 These dotfiles bring an Ubuntu 26.04 machine on amd64 or arm64 to a known state. `mise bootstrap` does all of the work: system packages, system files, the firewall, dotfiles, the login shell, and tools. The repository is the global mise config, and `djd` is a thin command-line tool over mise tasks.
 
@@ -161,7 +161,14 @@ Two facts explain the settings, and the probe results are in [problems.md](probl
 
 The first `COPY` brings the `djd` wrapper along, because `install.sh` ends by running it.
 
-The layers were measured with `docker history` in November 2026 (arm64): 2.7 GB for the packages and 3.4 GB for the tools. The tools layer was 4.7 GB until `~/.cache/mise/downloads-cas`, the archives that mise keeps beside every unpacked tool, stopped going into it, which took the image from 7.66 GB to 6.39 GB (first the `RUN` deleted the directory, now `~/.cache/mise` is a BuildKit cache mount). The apt archives are a cache mount too. A rebuild of the two slow layers then downloads nothing again: the apt download alone took 104 to 270 s on a cold cache (it depends on the network) and 12 s on a warm one, the tools step went from 60-83 s to 30-48 s, and the image was the same (1008 packages, 37 tools, 6.39 GB, before `git-lfs` made it 38 tools). Setting dpkg's `force-unsafe-io` for that layer (the layer is committed only when the `RUN` ends, so durability is no concern) was measured on both CI runners, four uncached builds of each variant, and made no difference: 129 and 127 s without it and 127 and 132 s with it on arm64, 138 and 126 s against 130 and 133 s on amd64. A cache mount survives only on a builder that keeps it, so a CI runner starts empty, and `docker build --no-cache` does not use it either. The mounts and the layers of every build stay in the builder's cache (63 GB after about a dozen builds in one afternoon, which filled a disk); `docker builder prune` clears it. On a machine the same store grows by 1.2 GB, so `config.toml` sets `cache_prune_age = "1d"` and `djd apply` runs `mise cache prune`. [tech.md](tech.md#apt-recommends-stay-on) says why the Recommends of the apt packages stay on.
+The layers were measured with `docker history` in November 2026 (arm64): 2.7 GB for the packages and 3.4 GB for the tools. The tools layer was 4.7 GB until `~/.cache/mise/downloads-cas`, the archives that mise keeps beside every unpacked tool, stopped going into it, which took the image from 7.66 GB to 6.39 GB (first the `RUN` deleted the directory, now `~/.cache/mise` is a BuildKit cache mount). The apt archives are a cache mount too, so a rebuild of the two slow layers downloads nothing again, and the image stayed the same (1008 packages, 37 tools, 6.39 GB, before `git-lfs` made it 38 tools):
+
+| Step of a rebuild | Cold cache | Warm cache |
+| --- | --- | --- |
+| apt download | 104 to 270 s (it depends on the network) | 12 s |
+| tools step | 60 to 83 s | 30 to 48 s |
+
+Setting dpkg's `force-unsafe-io` for the apt layer (the layer is committed only when the `RUN` ends, so durability is no concern) was measured on both CI runners, four uncached builds of each variant, and made no difference: 129 and 127 s without it and 127 and 132 s with it on arm64, 138 and 126 s against 130 and 133 s on amd64. A cache mount survives only on a builder that keeps it, so a CI runner starts empty, and `docker build --no-cache` does not use it either. The mounts and the layers of every build stay in the builder's cache (63 GB after about a dozen builds in one afternoon, which filled a disk); `docker builder prune` clears it. On a machine the same store grows by 1.2 GB, so `config.toml` sets `cache_prune_age = "1d"` and `djd apply` runs `mise cache prune`. [tech.md](tech.md#apt-recommends-stay-on) says why the Recommends of the apt packages stay on.
 
 The image environment is `DEBIAN_FRONTEND=noninteractive`, `DJD_NO_MUX=1`, and `LANG=C.UTF-8`, then `PATH` with the mise shims, and `DJD_REVISION` last, so a new commit never invalidates the cached layers. `DJD_NO_MUX` stops `.zprofile` from starting herdr in every `docker run -it` shell. `LANG` is set because `docker run` and `docker exec` read no `~/.profile`. The desktop session sets `ja_JP.UTF-8` itself, in `~/.xsession`, and the image test asserts it ([testing.md](testing.md#the-desktop-in-the-image-on-amd64-and-arm64) describes it). [tech.md](tech.md#docker-images) lists the images.
 
@@ -169,9 +176,13 @@ The image environment is `DEBIAN_FRONTEND=noninteractive`, `DJD_NO_MUX=1`, and `
 
 The image and a VM install the same base, with the same user (`dayjobdoor`), the same locales and the same dotfiles. Three differences remain, and each has one cause. (The hostname is `vm` from `cloud-init/vm.yaml` and `container` from `compose.yaml`; a plain `docker run` uses the container ID.)
 
-- **No init in the container.** There is no systemd, so `djd-desktop-entrypoint` starts xrdp, `~/.xsession` starts PipeWire under its own supervisor, and nothing restarts a service. A VM has systemd units for all of that.
-- **Sandboxes.** Docker's seccomp policy blocks namespace creation, so the Dockerfile adds `--no-sandbox` to the menu entries of Brave, Obsidian and Ferdium. A VM keeps their sandboxes; on a kernel with AppArmor, `/etc/apparmor.d/djd-electron` lets the two Electron apps use them.
-- **The `server` module.** sshd, the firewall rules, docker and avahi need systemd and a real network, so only a VM selects `server`. In a container, docker publishes RDP on `127.0.0.1` and nothing else is open.
+| | Container (the Docker image) | VM (multipass or incus) | Cause |
+| --- | --- | --- | --- |
+| Init | none: `djd-desktop-entrypoint` starts xrdp, `~/.xsession` starts PipeWire under its own supervisor, and nothing restarts a service | systemd units for all of that | no systemd in the container |
+| Sandboxes | the Dockerfile adds `--no-sandbox` to the menu entries of Brave, Obsidian and Ferdium | Brave and the Electron apps keep their sandboxes; on a kernel with AppArmor, `/etc/apparmor.d/djd-electron` lets the two Electron apps use them | Docker's seccomp policy blocks namespace creation |
+| `server` module | not selected: docker publishes RDP on `127.0.0.1` and nothing else is open | selected: sshd, the firewall rules, docker and avahi | those need systemd and a real network |
+
+The published image also boots in a microsandbox microVM (msb 0.8.1 on an arm64 Mac, November 2026) and behaves like the container: PID 1 is `init.krun`, so there is no systemd and the entrypoint starts xrdp, and the guest has no AppArmor. The defaults of that VM (a 3.9 GB root disk and 480 MB of memory) are too small for the image, which needed `--root-disk 20G -m 4G`; with them, `djd doctor`, `tests/desktop-apps.sh` and an RDP login from the host passed.
 
 Two smaller consequences follow from how the image is built. xrdp's TLS key is generated again at every container start (`desktop-entrypoint.sh`), so that no two containers share the key of the image, while a VM keeps one. And the image has no `.git`, so `djd update` skips the pull there.
 
@@ -186,4 +197,4 @@ Four decisions shape the workflows.
 - `tag.yaml` waits for the `push.yaml` run it dispatched and fails with it. A tag push by the `GITHUB_TOKEN` starts no workflow, and `push.yaml` runs as the bot, so nobody would be notified of a failed publish. The `tag.yaml` run belongs to the person whose push produced the release.
 - Release builds use no build cache, so a published image cannot reuse a cache entry that another workflow wrote. `push.yaml` then smoke-tests each pushed image by digest with `djd doctor`, because the published bytes are rebuilt and can differ from the image that CI tested. A red smoke test stops the merge job, so no floating tag moves.
 
-GitHub documents private as the default visibility of a new GHCR package. The first release of this repository came out public, and an anonymous `docker manifest inspect` resolved every tag. After the first release of a fork, check the visibility. [How to publish the first release](guidance.md#publish-the-first-release) shows how.
+GitHub documents private as the default visibility of a new GHCR package. The first release of this repository came out public, and an anonymous `docker manifest inspect` resolved every tag. After the first release of a fork, check the visibility. [How to publish the first release](maintenance.md#publish-the-first-release) shows how.

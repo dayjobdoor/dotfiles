@@ -6,16 +6,15 @@ A coding agent runs `install.sh`, `djd`, `mise bootstrap`, `mise dot` or `mise t
 
 ## Docs
 
-- [README](README.md): install and the `djd doctor` check, modules, djd, secrets, desktop over RDP, VMs, remove, fork, development tasks, and a table of which doc to read when
+- [README](README.md): install and the `djd doctor` check, modules, djd, per-machine git identity and npm config, secrets, desktop over RDP, VMs, remove, fork, development tasks, and a table of which doc to read when
 - [Requirements](docs/requirements.md): scope, what ships, what does not, and what done looks like
 - [Architecture](docs/architecture.md): how it is built and why: symlinks, the install flow, modules, hooks, secrets, shell startup, the desktop apps, the RDP service, Docker images and CI decisions
 - [Tech](docs/tech.md): the stack, the constraints, the rejected options, and the lookup tables: modules and what they declare, djd commands, repository tasks, bootstrap order and hooks, shell startup files, environment variables, Docker images
 - [Directory](docs/directory.md): the layout tree, allowed names, forbidden paths and XDG locations
-- [Problems](docs/problems.md): pitfalls, tooling quirks, accepted costs, RDP security and known limits, and what is not verified
+- [Problems](docs/problems.md): pitfalls (with how to keep an edit a program made), tooling quirks, accepted costs, RDP security and known limits, and what is not verified
 - [References](docs/references.md): terms, the documentation of each part, and the repository of each tool, app and action
-- [Maintenance](docs/maintenance.md): workflows (including docs.yaml), the CI and release chain, timeouts, the release and publish rules, the workflow audit, repo tasks and the lock
-- [Testing](docs/testing.md): what each CI job and test proves, the image, desktop and VM tests, the test map and where a new test goes, failure output, running CI with act
-- [Guidance](docs/guidance.md): run CI locally, keep a VM after a failed test, test with multipass, update a pinned desktop app, update the pinned agent extensions, update pinned tools, raise the mise release, set your git identity, move an npm config, keep an edit a program made, publish the first release, retry a failed publish, harden the repository settings
+- [Maintenance](docs/maintenance.md): workflows (including docs.yaml), the CI and release chain, timeouts, the release and publish rules, the workflow audit, repo tasks and the lock, and the procedures: update a pinned desktop app, the agent extensions or the repo tools, raise the mise release, publish the first release, retry a failed publish, harden the repository settings
+- [Testing](docs/testing.md): what each CI job and test proves, the image, desktop and VM tests (with keeping a VM and the multipass run), the test map and where a new test goes, failure output, running CI locally with act
 - [Roadmap](ROADMAP.md): planned work by horizon
 - [Changelog](CHANGELOG.md): what each release changed
 - [AGENTS.md](AGENTS.md): rules for coding agents, verification commands including the fast offline tests, where each kind of change and each new test goes, definition of done

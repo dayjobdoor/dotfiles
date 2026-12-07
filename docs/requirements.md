@@ -29,7 +29,7 @@ What the repository has to deliver, what it does not, and how you tell that a ma
 - NLA for RDP, and a restriction of the RDP clipboard, drive and audio channels. [problems.md](problems.md#rdp-security-and-known-limits) lists them.
 - Removal of apt packages by `djd module remove`; the packages stay.
 - A committed password, token, account ID or key. [SECURITY.md](../SECURITY.md) is binding.
-- Branch protection, rulesets and the other repository settings; [guidance.md](guidance.md#harden-the-repository-settings) lists them as steps.
+- Branch protection, rulesets and the other repository settings; [maintenance.md](maintenance.md#harden-the-repository-settings) lists them as steps.
 
 ## What done looks like
 

@@ -20,7 +20,7 @@ DESIGN.md               design tokens in the google-labs-code/design.md format
 ROADMAP.md, CHANGELOG.md  what is planned, by horizon, and what each release changed
 llms.txt                index of the docs for language-model readers
 .env.example            the variable names for the agent providers and tokens, with no values
-docs/                   requirements, architecture, problems, tech, directory, references, testing, maintenance and guidance, one .md each
+docs/                   requirements, architecture, problems, tech, directory, references, testing and maintenance, one .md each
 mise-config/            linked as ~/.config/mise, the global config
   config.toml           base module: settings, core tools, base apt packages, locale, login shell, dotfile group home, the sheldon tool
   config.<module>.toml  the modules agent, server, full, warp, and secrets
@@ -48,7 +48,7 @@ cloud-init/vm.yaml      the cloud-init file for incus and multipass
 | Hooks and djd commands | `mise-config/hooks/<name>` and `mise-config/tasks/djd/<name>`, both executable bash. |
 | Tests | `tests/<name>.sh` (every offline test has a `# Contract` header), named in the layout above and run by a task. |
 | Workflows | `.github/workflows/<name>.yaml`; a `*.yml` fails lint. |
-| Docs | `docs/<name>.md` for the nine names above. There is no `README.md` inside `docs/`. Root Markdown is `README.md`, `AGENTS.md`, `SECURITY.md`, `DESIGN.md`, `ROADMAP.md` and `CHANGELOG.md`. |
+| Docs | `docs/<name>.md` for the eight names above. There is no `README.md` and no index such as `guidance.md` inside `docs/`: `llms.txt` and the Documentation table of `README.md` are the index. Root Markdown is `README.md`, `AGENTS.md`, `SECURITY.md`, `DESIGN.md`, `ROADMAP.md` and `CHANGELOG.md`. |
 
 These paths never enter the repository, and `.gitignore` enforces most of them:
 

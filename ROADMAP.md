@@ -6,7 +6,7 @@ What is planned, by horizon. Nothing here is needed to use or change a machine; 
 
 - **Measure what is unmeasured.** Done when [problems.md](docs/problems.md#not-verified) has a number for the start of an interactive zsh with the sheldon plugin set, and for `full-weekly.yaml` after the desktop moved into the base.
 - **Try Windows App and mstsc against the TLS-only xrdp.** Done when one of them logs in, or its refusal is recorded in [problems.md](docs/problems.md#rdp-security-and-known-limits).
-- **Run the README recipes as written.** Done when the multipass launch with its `chpasswd` block and the incus `passwd` and RDP steps have run once, and their result is in [guidance.md](docs/guidance.md#test-with-multipass).
+- **Run the README recipes as written.** Done when the multipass launch with its `chpasswd` block and the incus `passwd` and RDP steps have run once, and their result is in [testing.md](docs/testing.md#test-with-multipass).
 
 ## Medium term
 

@@ -1,10 +1,22 @@
 # Testing reference
 
-What each CI job and each test proves, and where a new test goes. [maintenance.md](maintenance.md) describes the workflows that run them, [architecture.md](architecture.md) explains the decisions, and [guidance.md](guidance.md) has the procedures.
+What each CI job and each test proves, where a new test goes, and how to run the tests and CI locally. [maintenance.md](maintenance.md) describes the workflows that run them, and [architecture.md](architecture.md) explains the decisions.
 
 ## Jobs in ci.yaml
 
 Every job runs a mise task that you can run locally with `mise run`.
+
+```mermaid
+flowchart LR
+    lintjob["job lint"] --> lint["lint"] --> checks["lint:shell, lint:config, lint:workflows,<br>lint:design, lint:docs, lint:secrets"]
+    imagejob["job image"] --> test["test"] & desktop["test:desktop"]
+    test --> build["build"]
+    desktop --> build
+    test --> offline["test:offline"] --> scripts["tests/*.sh, one container each"]
+    test --> steps["image steps 2 to 18"]
+    desktop --> apps["tests/desktop-apps.sh"]
+    vmjob["job vm"] --> vm["test:vm"] --> vmchecks["tests/vm-checks.sh"] --> apps
+```
 
 ### lint
 
@@ -143,9 +155,21 @@ The `test:vm` task starts a fresh Ubuntu 26.04 machine from `cloud-init/vm.yaml`
 - `djd module remove server` succeeds. The sshd drop-in and `daemon.json` disappear, the desktop (`~/.xsession`, the Japanese locale) stays, and the ufw SSH rule stays.
 - Brave's menu entry carries no `--no-sandbox`. Only the Docker image adds it.
 
-The task uses the first of incus and multipass that it finds. CI installs incus from the Ubuntu archive, initializes it with `incus admin init --minimal`, and opens the daemon socket to every user on the runner (`chmod 666`). It also accepts the `incusbr0` bridge in Docker's `DOCKER-USER` chain, because Docker sets the `FORWARD` policy to `DROP` and would cut the containers off. On a Mac, `mise run test:vm` runs the same checks with multipass. Both get the checkout through `tests/tree.sh`. The VM is deleted at the end of a run. `DJD_KEEP_VM=1` (exactly `1`) keeps it, to inspect a failure.
+The task uses the first of incus and multipass that it finds. CI installs incus from the Ubuntu archive, initializes it with `incus admin init --minimal`, and opens the daemon socket to every user on the runner (`chmod 666`). It also accepts the `incusbr0` bridge in Docker's `DOCKER-USER` chain, because Docker sets the `FORWARD` policy to `DROP` and would cut the containers off. On a Mac, `mise run test:vm` runs the same checks with multipass. Both get the checkout through `tests/tree.sh`. The VM is deleted at the end of a run.
 
-[guidance.md](guidance.md#test-with-multipass) records the run of `test:vm` on multipass.
+#### Keep a VM after a failed test
+
+To inspect the VM of a failed run, set `DJD_KEEP_VM` to exactly `1`. Any other value, an empty one included, deletes the VM:
+
+```sh
+DJD_KEEP_VM=1 mise run test:vm
+```
+
+The task prints `vm: <name> is up` once cloud-init has finished. A VM whose cloud-init failed or timed out is never named, so look for it with `incus list` or `multipass list`. When you finish, delete it with `incus delete -f <name>` or `multipass delete --purge <name>`, depending on the tool that ran.
+
+#### Test with multipass
+
+The task ran end to end on multipass 1.16.4 (arm64, macOS host, about 19 minutes) on 2026-11-09 against the working tree: the base (with its desktop) and the server module installed into a fresh `26.04` machine, every check of `tests/vm-checks.sh` passed, and the task deleted the machine again. [problems.md](problems.md#tooling-quirks) lists the two details that are specific to multipass on macOS and what the task does about them. incus is not covered by a local run; CI runs it. The `curl` install line and the RDP steps of the README recipes are not part of these runs.
 
 ## Test map
 
@@ -192,12 +216,18 @@ The test tasks print `FAIL line N: <command>` to stderr when a command fails. Wi
 
 Two failures do not annotate their cause. A failure inside a container script of `test` annotates the outer `docker run` line, and the inner message stays in the log. The explicit `echo ...; exit 1` failures of `tests/vm-checks.sh` do not trigger the ERR trap, so only their log lines show them.
 
-## Running CI with act
+## Run CI locally
 
-`mise run ci [job...]` runs the jobs `lint` and `image` with [act](https://github.com/nektos/act). Both run by default. The task stops unless `GITHUB_TOKEN` is defined (an empty value runs anonymously), and it checks that before it builds the scratch repository that act runs on. [How to run CI locally](guidance.md#run-ci-locally) shows the commands.
+`mise run ci [job...]` runs the jobs `lint` and `image` of `ci.yaml` with [act](https://github.com/nektos/act), on a machine with Docker where you trust the checkout. Both run by default. The task stops unless `GITHUB_TOKEN` is defined: a token without scopes ([GitHub tokens](../SECURITY.md#github-tokens)), or `GITHUB_TOKEN=` (empty) for anonymous downloads. It never falls back to `gh auth token`, and it checks the variable before it builds the scratch repository that act runs on. `mise run build`, `test` and `test:desktop` stop the same way.
+
+| Command | Runs |
+| --- | --- |
+| `mise run ci` | every job that act supports: `lint` and `image` |
+| `mise run ci lint image` | the named jobs |
+| `mise run ci --dry-run` | a plan of every job of `ci.yaml`, `docs.yaml`, `full-weekly.yaml`, `tag.yaml` and `push.yaml`, without running steps; it takes no job names, and feeds the release workflows a sample tag push and a sample CI `workflow_run` event |
+| `mise run test:vm` | the `vm` job, which does not run under act, on a machine with incus or multipass |
 
 - `.actrc` maps the `ubuntu-26.04` runners to `ghcr.io/catthehacker/ubuntu:act-24.04`, because catthehacker publishes no 26.04 image.
-- `mise run ci --dry-run` plans every job of `ci.yaml`, `docs.yaml`, `full-weekly.yaml`, `tag.yaml`, and `push.yaml` without running steps, and it rejects job names. It feeds the release workflows a sample tag push and a sample CI `workflow_run` event.
 - act receives a copy of the tracked and unignored files from `tests/tree.sh`, which skips files that are deleted but not yet staged and nested git repositories, and ignores the git configuration and global ignore file of the host. The scratch repository is always on `main`. `age.txt`, `miserc.local.toml`, and the `.secrets` file of act never enter its containers.
 - Lint fails on any `ubuntu-*` runner label that `.actrc` does not map, because act stops at an interactive image prompt for an unmapped label.
 

@@ -5,6 +5,8 @@ What each release changed, newest first, in the style of [Keep a Changelog](http
 ## Unreleased
 
 - mise 2026.12.2 (was 2026.10.23) in every pin. Its bundled aqua registry knows the Bitwarden CLI assets renamed in `cli-v2026.11.0` (`bw-bit-linux-*`); with 2026.10.23, `bitwarden = "latest"` found no asset and `full-weekly.yaml` failed every week since 2026-11-22.
+- desktop: fcitx5 starts with the RDP session (`home/.config/autostart/org.fcitx.Fcitx5.desktop`), so Mozc is on from the first window. Ubuntu's fcitx5 ships no autostart entry and the final hook purges im-config, so until now fcitx5 never ran: a login to the published image had no fcitx5 process. With the entry, a login to the image in Docker and in a microsandbox microVM had fcitx5 with the group `keyboard-us` + `mozc`, and `nihongo` typed into xfce4-terminal came out as 日本語.
+- docs: `guidance.md` is gone, because the manage-docs catalog keeps that name for an index and `llms.txt` already is one. Its procedures moved to their owners: the maintainer steps (pins, the mise release, the first release, a failed publish, the repository settings) to the Procedures section of `docs/maintenance.md`, running CI locally and keeping a VM to `docs/testing.md`, keeping an edit that a program made to `docs/problems.md`, and the git identity and npm config to the djd section of the README. Duplicates went: the act section and the repository settings now live once. New: a sequence diagram of the release, a chart of timeouts against measured runs, tables of the image-store probe, the build cache and the container and VM differences. `docs/tech.md` no longer calls Obsidian, Vicinae and Ferdium pinned `http:` URLs; they are `github:` tools. `docs/architecture.md` records the image booting in a microsandbox microVM.
 
 ## 0.0.25 (2026-11-20)
 
@@ -40,7 +42,7 @@ What each release changed, newest first, in the style of [Keep a Changelog](http
 ## 0.0.18 (2026-11-15)
 
 - Tests: `test:desktop` no longer runs `tests/xsession-audio.sh`, which `test:offline` already runs against the same files in the same image: 30 s of a CI step of about 115 s (84 to 86 s now, on both runners). The stage table of `docs/testing.md` loses its stage 8.
-- Docs: `docs/guidance.md` says why `mise up` and `djd update` warn `no latest version found` for the four pinned `http:` tools, and what the `minimum_release_age` warnings mean.
+- Docs: `guidance.md` says why `mise up` and `djd update` warn `no latest version found` for the four pinned `http:` tools, and what the `minimum_release_age` warnings mean.
 
 ## 0.0.17 (2026-11-15)
 
@@ -67,7 +69,7 @@ What each release changed, newest first, in the style of [Keep a Changelog](http
 - Shell: one `compinit` per shell (mise's hook no longer runs a second), completions of uv, omp and mise load after the prompt, the init cache keys on the command line and forks nothing, and plugins, fzf and atuin are skipped without a terminal (no more `can't change option: zle` for agents). A missing or stale sheldon lock no longer makes every shell try to clone.
 - Compose: a healthcheck (xrdp listening), and `mise run up` waits for it, so an empty `PASSWORD` fails the command instead of crash-looping behind a success message.
 - Dotfiles: `lazydocker/config.yml` is the name lazydocker reads (it was `config.yaml`), the `web` abbreviation opens a real site, `sec` rejects invalid names and no longer glues a line onto a file without a final newline, fusuma's four-finger swipes use XFCE's Ctrl+Alt+arrow shortcuts, and a few settings that did nothing are gone (ghostty, starship). pi no longer greps a `~/.aliases` that nothing creates, and omp's invalid `autoLearn` key is removed.
-- Agents: omp's ponytail is the same npm release as pi's, and the pin rule in `docs/guidance.md` covers git pins. `lint:config` fails when pi's `AGENTS.md` and omp's `RULES.md` differ.
+- Agents: omp's ponytail is the same npm release as pi's, and the pin rule in `guidance.md` covers git pins. `lint:config` fails when pi's `AGENTS.md` and omp's `RULES.md` differ.
 - `full`: entries that installed no tool are gone (pyright, pandas, hacs, bash-completion, cmatrix, four conda libraries, spotify-tui, a second ruby, libstd-rust-dev); 172 tools and 32 apt packages.
 - Lint and tests: `lint:workflows` checks the dockerignore's credential patterns and validates `compose.yaml`, `lint:shell` takes any `sh` or `bash` shebang, `test:vm` stops when `cloud-init/vm.yaml` has no install marker, and cloud-init's install fails when the download does. The Docker build no longer reruns its last layers for a change in the docs.
 - Docs: the `warp` module, hostnames, the base tool list, HackGen's single checksum, menu entries, tag release steps, wrong links and several counts match the code.
@@ -89,7 +91,7 @@ What each release changed, newest first, in the style of [Keep a Changelog](http
 - Server: `hooks/sshd-keys-only` falls back to `sshd -T` when the `10-djd.conf` drop-in is missing, instead of passing on the stock layout.
 - Shell: `chpwd` lists with `command ls`, and the `tree` alias no longer passes `-N`, so the control bytes of a file name are escaped; ghostty asks before a program writes the clipboard (`clipboard-write = ask`).
 - Tests: `tests/tree.sh` leaves nested git repositories, worktrees and submodule entries out of the archive, and `tests/tree-check.sh` has a fixture for them.
-- Agents: the pi extensions and the omp plugins are pinned to a version or commit, and the pi thinking level `middium` is `medium`. `docs/guidance.md` says how to bump a pin.
+- Agents: the pi extensions and the omp plugins are pinned to a version or commit, and the pi thinking level `middium` is `medium`. `guidance.md` says how to bump a pin.
 - Mise: the npm lock graph lives in `.mise/locks/` only (the copy nested one `.mise/` level deeper is gone), and `cheat` comes from the aqua backend, which ships linux/arm64.
 - Docs: claims that had drifted from the code are fixed (push smoke test, `postinstall` scripts, locale, `djd` commands, directory layout), and `djd doctor` points at `mise dot add` for keeping an edit that a program made.
 

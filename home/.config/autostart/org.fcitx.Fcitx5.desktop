@@ -1,0 +1,10 @@
+# Ubuntu's fcitx5 ships no /etc/xdg/autostart entry (built with ENABLE_XDGAUTOSTART=OFF), and hooks/desktop-final
+# purges im-config, which would otherwise start it, so xfce4-session starts it from here. With no ~/.config/fcitx5/profile,
+# fcitx5 builds its group from /usr/share/fcitx5/default/ja_JP (the LANG of ~/.xsession), which picks mozc. The profile
+# is not a dotfile: fcitx5 saves it through a rename, which would replace the link.
+[Desktop Entry]
+Type=Application
+Name=Fcitx 5
+Exec=fcitx5
+NoDisplay=true
+Terminal=false

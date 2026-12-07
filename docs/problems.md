@@ -6,7 +6,10 @@ Pitfalls, accepted costs and known limits. Each entry says what goes wrong and w
 
 ### A program can rewrite a linked file
 
-A program can still change a tracked file through its link. lazygit rewrites its config in place when it migrates renamed keys, and `git config --global` appends to `~/.config/git/config`. Both leave the checkout dirty. A program that saves through a temporary file and a rename, such as `sed -i`, replaces the link with a regular file. `mise dot status` then reports `exists but is not a symlink`, and `djd doctor` fails. `djd apply` moves the new file aside as `*.djd-backup-*` and links the repository file again. [How to keep an edit that a program made](guidance.md#keep-an-edit-that-a-program-made) shows how to save the edit first.
+A program can still change a tracked file through its link. lazygit rewrites its config in place when it migrates renamed keys, and `git config --global` appends to `~/.config/git/config`. Both leave the checkout dirty. A program that saves through a temporary file and a rename, such as `sed -i`, replaces the link with a regular file. `mise dot status` then reports `exists but is not a symlink`, and `djd doctor` reports `FAIL dotfiles` and lists the file. `djd apply` moves the new file aside as `<file>.djd-backup-<epoch>-<pid>` and links the repository file again, so the edit stays in the backup until you copy it into the checkout by hand. To keep the edit instead, for `~/.config/starship.toml`:
+
+1. Run `mise dot add ~/.config/starship.toml`. It saves the regular file as `~/.dotfiles/home/.config/starship.toml`, because the file lies in the tree of the `home` dotfile group, and then applies the whole group again. The `pre-dotfiles` hook does not run for it, so when another regular file blocks a link, mise stops with `refusing to overwrite existing files` and saves nothing. Then copy the file by hand with `cp ~/.config/starship.toml ~/.dotfiles/home/.config/starship.toml` and run `djd apply`, which moves the regular files aside and links the checkout files.
+2. Run `git -C ~/.dotfiles diff` and check the change. To drop it, run `git -C ~/.dotfiles checkout -- home/.config/starship.toml`.
 
 ### Herdr's Pi integration only detects tool-spawned nested sessions
 
@@ -33,7 +36,7 @@ sshd keeps the first value it reads, but a `Match` block overrides a global valu
 
 ### Brave in a container runs without its sandbox
 
-Brave aborts inside a container unless it runs with `--no-sandbox`, because Docker's default seccomp policy blocks namespace creation (tested on OrbStack in November 2026). The flag also switches off Brave's renderer seccomp-bpf sandbox. The Dockerfile adds it to a user-level copy of the menu entry, and the module does not, so a VM keeps Brave's sandbox. The image test starts Brave through that entry, and with the system entry instead Brave aborts with `Failed to move to new namespace`. A seccomp profile that allows user namespaces would keep Brave's sandbox on without `SYS_ADMIN`, but it applies only to containers started with it, so `docker run` of the published image would still abort. The repository ships none. One that added `clone`, `unshare` and `setns` to Docker's default made `unshare -Ur true` work, but it killed the XFCE session about 4 s after login (`xfce4-panel` aborted in libwnck with `default_icon_at_size: assertion failed`), and `test:desktop` failed on it twice out of two; Docker's own profile passes. The cause was not established (a guess: image loading falls back to a sandbox that needs more syscalls once user namespaces work). [SECURITY.md](../SECURITY.md#the-desktop) states the trade.
+Brave aborts inside a container unless it runs with `--no-sandbox`, because Docker's default seccomp policy blocks namespace creation (tested on OrbStack in November 2026). The flag also switches off Brave's renderer seccomp-bpf sandbox. The Dockerfile adds it to a user-level copy of the menu entry, and the module does not, so a VM keeps Brave's sandbox. The image test starts Brave through that entry, and with the system entry instead Brave aborts with `Failed to move to new namespace`. A seccomp profile that allows user namespaces was tried and rejected ([tech.md](tech.md#rejected-options) has the result). [SECURITY.md](../SECURITY.md#the-desktop) states the trade.
 
 ### The in-app updaters of Zed and Zen
 
@@ -151,4 +154,4 @@ These statements are open ends, not known failures.
 - The startup time of the sheldon plugin set was not measured. The old set measured 102.5 ms.
 - `full-weekly.yaml` has not run since the desktop moved into the base, so its time and its disk use are unknown.
 - A rebuilt image replaces a compose container, and the new one has none of the old container's files; this is compose's behavior and was not tested here.
-- The repository settings in [guidance.md](guidance.md#harden-the-repository-settings) are not applied.
+- The repository settings in [maintenance.md](maintenance.md#harden-the-repository-settings) are not applied.
