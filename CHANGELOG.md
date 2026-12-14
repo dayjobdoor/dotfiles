@@ -2,6 +2,12 @@
 
 What each release changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com). The versions are the GitHub releases, `X.Y.Z` tags that `tag.yaml` cuts after a green CI run on `main`; planned work is in [ROADMAP.md](ROADMAP.md). `tag.yaml` cuts the next patch release after every green push run on `main`, so a change adds its entry under the next version, or under a new `Unreleased` heading until that release exists.
 
+## 0.0.30 (2026-12-15)
+
+- Lint: `lint:config` runs on macOS's bash 3.2 again, and `lint:docs` fails when a test in `tests/` is missing from the choices or the default list of `test:offline`.
+- Tests: `tree-check` has a canary for the gitignored pi and omp model lists.
+- lazydocker: the config keeps only the values that differ from the defaults (single border, white inactive border, a blue CPU graph).
+
 ## 0.0.29 (2026-12-14)
 
 - Workflows: mise-action 5.5.0 (Dependabot, #5).
