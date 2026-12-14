@@ -8,7 +8,7 @@ Ubuntu 26.04-only dotfiles managed by mise. Read [docs/requirements.md](docs/req
 - Never run `install.sh`, `djd`, `mise bootstrap`, `mise dot` or `mise trust` on a machine you can't throw away. Test in Docker or a VM with the commands below.
 - Use absolute paths inside this checkout. `djd`, `install.sh` and the djd tasks act on `~/.dotfiles`, never on the current directory.
 - No secrets in the repo. Follow [SECURITY.md](SECURITY.md); per-machine values go in the local override files it lists.
-- Test assertions: `! cmd` is exempt from `set -e`, and zsh has no `pipefail`, so `cmd | grep -q` hides the exit status of `cmd`. Write `if cmd; then exit 1; fi` and use here-strings. Make each new check fail once on a broken copy before you trust it.
+- Test assertions: `! cmd` is exempt from `set -e`, and zsh does not turn on `pipefail` by default, so `cmd | grep -q` hides the exit status of `cmd`. Write `if cmd; then exit 1; fi` and use here-strings. Make each new check fail once on a broken copy before you trust it.
 - Done means `mise run lint` and the narrowest test below pass, and every hit of `git grep -n <changed name> -- '*.md' llms.txt` is updated. `lint:docs` checks links, anchors and the repo paths, commands and `DJD_` variables in code spans, but not prose, so prose can drift.
 
 ## Verify
@@ -33,7 +33,7 @@ tests/tree.sh | docker run --rm -i -e GITHUB_TOKEN djd:latest zsh -lc 'mkdir /tm
 | --- | --- |
 | apt packages, tools, files every machine needs | `mise-config/config.toml` |
 | agent runtimes and CLIs, their env | `mise-config/config.agent.toml` |
-| pi and omp config: settings, instructions, extensions, skills | `home/.config/pi/`, `home/.config/omp/` |
+| pi and omp config: settings, instructions, extensions, skills | `home/.config/pi/`, `home/.config/omp/` (`home/.config/pi/agent/AGENTS.md` and `home/.config/omp/profiles/god/agent/RULES.md` stay identical; `lint:config` checks) |
 | ssh, firewall, docker | `mise-config/config.server.toml`, `mise-config/hooks/server-post-packages`, `server-pre-dotfiles` and `sshd-keys-only` |
 | XFCE, xrdp, Japanese input, ghostty, brave, zen, zed, HackGen NF, wireshark, obsidian, vicinae, ferdium, fusuma | `mise-config/config.toml` (the desktop is part of the base), `mise-config/hooks/desktop-final`, `home/` |
 | the Docker image, the desktop entrypoint, compose | `.devcontainer/` (the desktop password and the TLS key are handled in `desktop-entrypoint.sh`) |
@@ -42,11 +42,11 @@ tests/tree.sh | docker run --rm -i -e GITHUB_TOKEN djd:latest zsh -lc 'mkdir /tm
 | dotfiles in `~` | `home/` (literal names, e.g. `home/.config/git/config`) |
 | zsh plugins, abbreviations | `home/.config/sheldon/plugins.toml` (sheldon, each plugin pinned by `rev`), `home/.config/zsh-abbr/user-abbreviations`; `home/.config/zsh/.zshrc` loads them. Aliases that replace a command are `[shell_alias]` in `mise-config/config.toml` |
 | djd commands | `mise-config/tasks/djd/<name>` (bash, `#MISE description=`, `#MISE quiet=true`) |
-| repo tasks (lint, build, test, test:offline, test:desktop, test:vm, ci) | `.mise/tasks/<name>` (bash, `#MISE`/`#USAGE` headers; `lint` is the directory `.mise/tasks/lint/` of `lint:*` checks), short ones in `.mise/config.toml` |
+| repo tasks (lint, build, test, test:offline, test:desktop, test:vm, ci, bump:apps) | `.mise/tasks/<name>` (bash, `#MISE`/`#USAGE` headers; `lint` is the directory `.mise/tasks/lint/` of `lint:*` checks), short ones in `.mise/config.toml` |
 | an offline test (no network, no token) | `tests/<name>.sh` with a `# Contract` header. Add its name to the `choices` and to the default list in `.mise/tasks/test/offline`, which `mise run test` calls, and name it in the layout of `docs/directory.md`; `lint:docs` fails when the docs or the tasks miss it |
 | a check that needs systemd, RDP or an image (the [test map](docs/testing.md#test-map) lists every test) | `tests/vm-checks.sh` (it refuses to run unless `test:vm` sets `DJD_TEST_VM=1`), `.mise/tasks/test/desktop`, or a `doctor_says` scenario in `.mise/tasks/test/_default` |
 | docs | `docs/requirements.md` for what ships, `docs/architecture.md` for how and why, `docs/tech.md` for the stack and the lookup tables, `docs/directory.md` for where files live, `docs/problems.md` for pitfalls and limits, `docs/references.md` for terms and sources, `docs/maintenance.md` for workflows, releases and the maintainer procedures, `docs/testing.md` for tests and running them locally; `ROADMAP.md` for what is planned and `CHANGELOG.md` for what shipped; `llms.txt` lists them |
-| repo tool versions | each task's `tools` (in `.mise/config.toml`, or a `#MISE tools=` header in `.mise/tasks/`), pinned in `.mise/mise.lock` plus `.mise/locks/` for npm tools (`mise lock --bump` advances them, and `lockfile_platforms` in `.mise/config.toml` names the platforms; commit both) |
+| repo tool versions | each task's `tools` (in `.mise/config.toml`, or a `#MISE tools=` header in `.mise/tasks/`), pinned in `.mise/mise.lock` plus `.mise/locks/` for npm tools ([`mise lock --bump`](docs/maintenance.md#update-the-pinned-tools) advances them, and `lockfile_platforms` in `.mise/config.toml` names the platforms; commit both) |
 | colors, fonts, theme names | `DESIGN.md` first, then the files its Colors table names |
 
 - Add a new tool to the lowest module that needs it, as `"latest"`. The exception is a desktop app that is a single release file: a `github:` tool pinned to an exact version, which mise checks against GitHub's digest of each file (Obsidian, Vicinae, Ferdium), or, when the release carries no digest, an `http:` tool pinned to a version and a SHA-256 (HackGen). [How to update](docs/maintenance.md#update-a-pinned-desktop-app): `mise run bump:apps`.

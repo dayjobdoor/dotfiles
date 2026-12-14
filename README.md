@@ -39,14 +39,12 @@ What it changes on the machine:
 
 - `TZ` defaults to Asia/Tokyo in `~/.profile`. Override it in `~/.config/djd/profile.local`.
 - zsh becomes the login shell, and the `server` module adds your user to the `docker` group. Both need a new login.
-- A real file that a dotfile would replace is moved to `<file>.djd-backup-<epoch>-<pid>` just before the dotfiles are linked ([how](docs/tech.md#bootstrap-phases-and-hooks)). `djd apply --dry-run` moves nothing.
+- A real file that a dotfile would replace is moved to `<file>.djd-backup-<epoch>-<pid>` just before the dotfiles are linked, or deleted when it equals its `/etc/skel` copy ([how](docs/tech.md#bootstrap-phases-and-hooks)). `djd apply --dry-run` moves nothing.
 - A login zsh on a real terminal starts herdr, a terminal multiplexer (panes and a sidebar) that hosts the pi and omp coding agents, through `herdr-dev`, which also creates a dev workspace with a few tabs (`btm`, `fastfetch`, a dev layout, pi and lazydocker where they exist). Export `DJD_NO_MUX=1` (for example in `~/.config/djd/profile.local`) to skip it.
 - The `server` module's firewall denies every inbound port except SSH (rate-limited) and RDP from private networks. Docker's published ports bypass it (the module makes them bind to `127.0.0.1` by default), and mDNS multicast stays open.
 - The `server` module turns password and root logins off for ssh. Its `post-packages` hook refuses to continue when your user has no key in `~/.ssh/authorized_keys`, when the apply runs as root, or when sshd listens on a port other than 22, because each would lock you out. `DJD_SKIP_SSH_CHECKS=1` skips the refusals on a machine that you reach another way (a console, `incus exec`, `multipass exec`).
 - The system locale stays `C.UTF-8`, so agents and ssh logins get English output. Only the RDP desktop session is Japanese (`~/.xsession` sets `LANG=ja_JP.UTF-8`).
 - Every machine runs xrdp (TLS only) on 3389/tcp. Without the `server` module nothing limits it to loopback and private networks, and `djd module add` warns about that.
-- `cloud-init/vm.yaml` sets the timezone to Asia/Tokyo and a Japanese keyboard layout (`layout: jp`, `ctrl:nocaps`).
-
 Anonymous GitHub API limits can stop tool installs. mise reads `MISE_GITHUB_TOKEN`, so set it in the environment of the `sh` that runs the installer. A `docker compose` build reads `GITHUB_TOKEN` from the environment instead. The token needs no scope, and [SECURITY.md](SECURITY.md#github-tokens) says why a scoped one is a risk.
 
 ```sh

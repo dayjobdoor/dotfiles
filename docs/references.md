@@ -8,7 +8,7 @@ Pointers before you search: the terms of this repository, the documentation of t
 | --- | --- |
 | VM | A fresh Ubuntu 26.04 machine with systemd that `test:vm` starts from `cloud-init/vm.yaml`. In CI it is an incus system container, which shares the runner's kernel. On a Mac it is a multipass machine. |
 | part | One step of `mise bootstrap`, such as `packages`, `files`, `dotfiles`, or `tools`. `--only` and `--skip` take the part names. This is mise's word. |
-| flavor | The set of modules that one Docker image installs, passed as `DJD_MODULES`. The published image is `agent` on the base, which includes the desktop. The `full` flavor, `agent full`, is built only by `full-weekly.yaml`. |
+| flavor | The set of modules that one Docker image installs, passed as `DJD_MODULES`. The published image is `agent` on the base, which includes the desktop. The `full` flavor, `agent full`, is never published; `mise run build full` and `full-weekly.yaml` build it. |
 | checkout | The git working tree at `~/.dotfiles`, which can be a symlink to a tree elsewhere. `~/.config/mise` links to its `mise-config/`. |
 | image test | A task that builds a Docker image and asserts inside containers of it. `test` and `test:desktop` test the one image. `test:vm` is the VM test. |
 | module | A mise config environment, `mise-config/config.<module>.toml`, that `djd module add` selects. The base config always applies. The modules are `agent`, `server`, `full`, `warp`, and `secrets`. The desktop is part of the base. |

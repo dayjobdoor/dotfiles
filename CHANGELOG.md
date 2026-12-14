@@ -2,13 +2,22 @@
 
 What each release changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com). The versions are the GitHub releases, `X.Y.Z` tags that `tag.yaml` cuts after a green CI run on `main`; planned work is in [ROADMAP.md](ROADMAP.md). `tag.yaml` cuts the next patch release after every green push run on `main`, so a change adds its entry under the next version, or under a new `Unreleased` heading until that release exists.
 
-## Unreleased
+## 0.0.29 (2026-12-14)
 
 - Workflows: mise-action 5.5.0 (Dependabot, #5).
+
+## 0.0.28 (2026-12-08)
+
 - Workflows: mise-action 5.4.0 (Dependabot, #4).
-- mise 2026.12.2 (was 2026.10.23) in every pin. Its bundled aqua registry knows the Bitwarden CLI assets renamed in `cli-v2026.11.0` (`bw-bit-linux-*`); with 2026.10.23, `bitwarden = "latest"` found no asset and `full-weekly.yaml` failed every week since 2026-11-22.
+
+## 0.0.27 (2026-12-07)
+
 - desktop: fcitx5 starts with the RDP session (`home/.config/autostart/org.fcitx.Fcitx5.desktop`), so Mozc is on from the first window. Ubuntu's fcitx5 ships no autostart entry and the final hook purges im-config, so until now fcitx5 never ran: a login to the published image had no fcitx5 process. With the entry, a login to the image in Docker and in a microsandbox microVM had fcitx5 with the group `keyboard-us` + `mozc`, and `nihongo` typed into xfce4-terminal came out as 日本語.
 - docs: `guidance.md` is gone, because the manage-docs catalog keeps that name for an index and `llms.txt` already is one. Its procedures moved to their owners: the maintainer steps (pins, the mise release, the first release, a failed publish, the repository settings) to the Procedures section of `docs/maintenance.md`, running CI locally and keeping a VM to `docs/testing.md`, keeping an edit that a program made to `docs/problems.md`, and the git identity and npm config to the djd section of the README. Duplicates went: the act section and the repository settings now live once. New: a sequence diagram of the release, a chart of timeouts against measured runs, tables of the image-store probe, the build cache and the container and VM differences. `docs/tech.md` no longer calls Obsidian, Vicinae and Ferdium pinned `http:` URLs; they are `github:` tools. `docs/architecture.md` records the image booting in a microsandbox microVM.
+
+## 0.0.26 (2026-12-07)
+
+- mise 2026.12.2 (was 2026.10.23) in every pin. Its bundled aqua registry knows the Bitwarden CLI assets renamed in `cli-v2026.11.0` (`bw-bit-linux-*`); with 2026.10.23, `bitwarden = "latest"` found no asset and `full-weekly.yaml` failed every week since 2026-11-22.
 
 ## 0.0.25 (2026-11-20)
 

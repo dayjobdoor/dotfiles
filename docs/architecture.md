@@ -188,7 +188,7 @@ Two smaller consequences follow from how the image is built. xrdp's TLS key is g
 
 ## CI mirrors local tasks, and releases are safe to repeat
 
-Every CI job runs the mise task that you run locally, so a green CI run and a green `make` run mean the same thing. Each task declares the tools it needs, so a job installs only those. [testing.md](testing.md#jobs-in-ciyaml) lists the jobs.
+Every CI job runs the mise task that you run locally, so a green CI run and a green local `mise run` of the same task mean the same thing. Each task declares the tools it needs, so a job installs only those. [testing.md](testing.md#jobs-in-ciyaml) lists the jobs.
 
 Four decisions shape the workflows.
 

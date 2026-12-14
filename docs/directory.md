@@ -10,8 +10,8 @@ The tree shows the main parts. `git ls-files | cut -d/ -f1 | sort -u` lists ever
 install.sh              entry point: checks for Ubuntu 26.04, links ~/.dotfiles and ~/.config/mise, installs mise, runs djd tasks
 .mise/                  the repo's own mise project, separate from mise-config/
   config.toml           repo tasks and the tools each task declares
-  mise.lock, .mise/locks/  those tools pinned, with checksums, and the npm dependency graph (`mise lock` writes locks/ in the .mise/ of the project root)
-  tasks/                repo file tasks: lint/, build, test/ (_default, offline, desktop, vm), ci
+  mise.lock, locks/     those tools pinned, with checksums, and the npm dependency graph (`mise lock` writes locks/ in the .mise/ of the project root)
+  tasks/                repo file tasks: lint/, build, test/ (_default, offline, desktop, vm), ci, bump/apps
 .actrc                  act runner images for mise run ci
 LICENSE, .editorconfig, .shellcheckrc  license, editor settings, shellcheck settings
 README.md, SECURITY.md  the entry page, and the security policy with the hardening and its limits

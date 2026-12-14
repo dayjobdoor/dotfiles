@@ -23,8 +23,8 @@ flowchart LR
 `mise run lint` runs six checks in parallel. Each check installs only its own tools. `lint` has no body of its own. It depends on the six `lint:*` tasks.
 
 - `lint:shell` runs shellcheck and `shfmt -i 4` over every file whose first line is a `sh` or `bash` shebang (with or without options, directly or through `env`), plus `home/.profile`, `.bash_profile`, and `.bashrc`, and `zsh -n` on each zsh startup file separately. It does not lint the inline `postinstall` scripts in the TOML files. When `shfmt` finds a difference, it prints `lint: shell is not formatted; run mise run lint:fix`.
-- `lint:config` runs `mise fmt` and `mise tasks validate`. It skips the gitignored `*.local.toml` files. It also requires that the `min_version` line of `.mise/config.toml`, the `min_version` line of `mise-config/config.toml`, and every `jdx/mise-action` step (an unquoted `version:` line) name the same mise release, because no bot bumps them. `install.sh` is not a pin, because it reads `min_version`. The check fails and names the source when a pin is missing or reformatted.
-- `lint:workflows` runs jactionlint over the workflows and `dependabot.yml`, compares the runner labels with `.actrc`, runs hadolint, checks that `Dockerfile.dockerignore` still holds every credential pattern and no unexpected later negation, and validates `compose.yaml` with `docker compose config` where docker exists. It fails on a workflow named `*.yml`, because the other checks read `*.yaml` only.
+- `lint:config` runs `mise fmt` and `mise tasks validate`. It skips the gitignored `*.local.toml` files. It also requires that the `min_version` line of `.mise/config.toml`, the `min_version` line of `mise-config/config.toml`, and every `jdx/mise-action` step (an unquoted `version:` line) name the same mise release, because no bot bumps them. `install.sh` is not a pin, because it reads `min_version`. The check fails and names the source when a pin is missing or reformatted. Last, it requires that `home/.config/pi/agent/AGENTS.md` and `home/.config/omp/profiles/god/agent/RULES.md` are identical.
+- `lint:workflows` runs jactionlint over the workflows and `dependabot.yml`, compares the runner labels with `.actrc`, runs hadolint, checks that `Dockerfile.dockerignore` still holds every credential pattern and no unexpected later negation, and validates `compose.yaml` with `docker compose config` where docker exists. It fails on a workflow named `*.yml`, because the other checks read `*.yaml` only, and on a release step whose installer token is not `DJD_GITHUB_TOKEN`.
 - `lint:design` lints `DESIGN.md`.
 - `lint:docs` runs the checks in the next list, and also runs alone in the `lint-docs` job of `docs.yaml`.
 - `lint:secrets` runs gitleaks over the whole git history whenever `.git` exists; Git errors fail the check. Only a copy without `.git` runs over the files.
@@ -35,7 +35,7 @@ flowchart LR
 
 - Relative Markdown links and anchors resolve, `llms.txt` included. It ignores headings inside code fences.
 - Every repo path in an inline code span exists. A leading `./` is allowed, and a path under a top-level name that existed in the git history but not now is reported. Without a git history, as in the docker lint run, only today's names count.
-- Every `mise run` and `djd` command in a span names a real task or command, and every word after `make` does.
+- Every `mise run` and `djd` command in a span names a real task or command.
 - Every `DJD_` variable in the docs appears in the code.
 - Every `DJD_` variable in the code appears in some doc. `DJD_BAD`, `DJD_CHECK` and `DJD_CHECK2` (secret names that `test` makes up) are exempt.
 - Every `tests/*.sh` is named in `docs/directory.md` and is run by a task under `.mise/tasks/`. A bare name inside a quoted or space-delimited list counts as a reference, so a test with a common word for a name could pass trivially.
@@ -152,7 +152,7 @@ The `test:vm` task starts a fresh Ubuntu 26.04 machine from `cloud-init/vm.yaml`
 - `/etc/default/locale` is `C.UTF-8` and the generated `ja_JP` locale exists.
 - The HackGen font is installed, which `fc-list` shows as `HackGen35 Console NF`.
 - `mise bootstrap plan --detailed-exitcode` reports no changes.
-- `djd module remove server` succeeds. The sshd drop-in and `daemon.json` disappear, the desktop (`~/.xsession`, the Japanese locale) stays, and the ufw SSH rule stays.
+- `djd module remove server` succeeds. The sshd drop-in and `daemon.json` disappear, the desktop (`~/.xsession`, the `C.UTF-8` system locale) stays, and the ufw SSH rule stays.
 - Brave's menu entry carries no `--no-sandbox`. Only the Docker image adds it.
 
 The task uses the first of incus and multipass that it finds. CI installs incus from the Ubuntu archive, initializes it with `incus admin init --minimal`, and opens the daemon socket to every user on the runner (`chmod 666`). It also accepts the `incusbr0` bridge in Docker's `DOCKER-USER` chain, because Docker sets the `FORWARD` policy to `DROP` and would cut the containers off. On a Mac, `mise run test:vm` runs the same checks with multipass. Both get the checkout through `tests/tree.sh`. The VM is deleted at the end of a run.
@@ -180,10 +180,10 @@ The task ran end to end on multipass 1.16.4 (arm64, macOS host, about 19 minutes
 | `tests/server-hooks.sh` | The server `post-packages` hook refuses an apply that would lock the user out of ssh, says why, and leaves the user out of the docker group when it refuses; the shared keys-only check rejects a corrupted managed drop-in | `test:offline` | The image |
 | `tests/ci.sh` | The real local-act task passes an explicit empty token and uses a `main` scratch branch, against an act stub | `test:offline` | The image |
 | `tests/desktop-config.sh` | The xrdp hook and doctor use the intended INI section, reject decoy settings elsewhere, and converge after repair | `test:offline` | The image |
-| `tests/lint.sh` | Secret-scan mode selection, the release installer's token source, credential dockerignore guards, and shell file-enumeration failures, using stub linters | `test:offline` | The image |
+| `tests/lint.sh` | Secret-scan mode selection, the release installer's token source, credential dockerignore guards, shell file-enumeration failures, `lint:config` reading only mise-action steps, the runner-label check, and `lint:docs` on duplicate-heading anchors, `http` paths and unknown roots, using stub linters | `test:offline` | The image |
 | `tests/herdr-state.sh` | The real Pi Herdr extension does not await a silent socket during startup, a tool-spawned nested Pi does not report over its parent, and a root Pi still reports | `test:offline` | The image |
 | `tests/tree-check.sh` | What `tests/tree.sh` leaves out of the archive, judged by the repository's own `.gitignore`: it runs in an empty `HOME`, has one canary file for each kind of secret the `.gitignore` covers, nests a git repository and a submodule entry with ignored files inside, and plants a hostile global ignore file and `core.excludesFile` that the archive must not reflect | `test:offline` | The image |
-| `tests/desktop-apps.sh` | The four desktop apps, and that Wireshark, Obsidian, Vicinae, Ferdium and fusuma are on `PATH` with a working menu entry, and that the AppArmor profiles of Obsidian and Ferdium attach to the installed binaries (the profile matches by path, which changes with the tool's backend and version; a stale path protects nothing and fails nothing else) | `test:desktop`, `tests/vm-checks.sh` | The image, VM |
+| `tests/desktop-apps.sh` | The four desktop apps, and that Wireshark, Obsidian, Vicinae and Ferdium are on `PATH` with a working menu entry and fusuma is on `PATH` (it has no menu entry), and that the AppArmor profiles of Obsidian and Ferdium attach to the installed binaries (the profile matches by path, which changes with the tool's backend and version; a stale path protects nothing and fails nothing else) | `test:desktop`, `tests/vm-checks.sh` | The image, VM |
 | `tests/vm-checks.sh` | The base, server and warp install, including that xrdp runs with the hardened settings and that `warp-svc` is active and waiting for a registration | `test:vm` | incus or multipass |
 | `tests/tree.sh` | Helper, not a test | `ci`, `test:vm`, `test:offline`, the no-trust flow in AGENTS.md | Host |
 
@@ -197,7 +197,7 @@ The tasks:
 | `mise run test:vm` | The VM test. |
 | `mise run lint:docs` | The doc checks, with bash alone. |
 
-`test:offline` streams `tests/tree.sh` into one container per test and prints `== <test>` before each. The containers have no network (`--network none`), so "offline" is enforced, and the tests run on the current tree and not on the copy that the image holds. The run took about 40 s on an existing image in November 2026, with one more test than today, and has not been timed since. `tests/xsession-audio.sh` is the slow test. The names are listed in `.mise/tasks/test/offline`, twice. They are the choices of the `[test]...` argument and the default list in the `read` line. A new offline test needs its name in both places.
+`test:offline` streams `tests/tree.sh` into one container per test and prints `== <test>` before each. The containers have no network (`--network none`), so "offline" is enforced, and the tests run on the current tree and not on the copy that the image holds. The run took about 40 s on an existing image in November 2026, with five tests (there are eight now), and has not been timed since. `tests/xsession-audio.sh` is the slow test. The names are listed in `.mise/tasks/test/offline`, twice. They are the choices of the `[test]...` argument and the default list in the `read` line. A new offline test needs its name in both places.
 
 Where a new test goes:
 
