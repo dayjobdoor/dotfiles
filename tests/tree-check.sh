@@ -31,7 +31,8 @@ fail() {
 export HOME=$work/home GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 unset XDG_CONFIG_HOME
 mkdir -p "$HOME/.config/git"
-mkdir -p "$repo/tests" "$repo/mise-config" "$repo/.devcontainer" "$repo/gh" "$repo/rclone"
+mkdir -p "$repo/tests" "$repo/mise-config" "$repo/.devcontainer" "$repo/gh" "$repo/rclone" \
+    "$repo/home/.config/pi/agent" "$repo/home/.config/omp/profiles/god/agent"
 cp "$here/tree.sh" "$repo/tests/tree.sh"
 cp "$here/../.gitignore" "$repo/.gitignore"
 cd "$repo"
@@ -58,6 +59,8 @@ echo secret >rclone/rclone.conf
 echo secret >auth.json
 echo secret >key.pem
 echo secret >id.key
+echo secret >home/.config/pi/agent/models.json
+echo secret >home/.config/omp/profiles/god/agent/models.yml
 mkdir nested sub
 git -C nested init -q
 echo secret >nested/.env
@@ -81,7 +84,7 @@ check_archive() {
         grep -qxF -- "$want" <<<"$list" || fail "$label: $want is missing from the archive:
 $list"
     done
-    for unwanted in age.txt .env .devcontainer/.env mise-config/miserc.local.toml mise-config/config.local.toml .secrets .env.production .vars token.local gh/hosts.yml rclone/rclone.conf auth.json key.pem id.key gone.txt nested/.env nested/age.txt nested/.git/config sub sub/.env; do
+    for unwanted in age.txt .env .devcontainer/.env mise-config/miserc.local.toml mise-config/config.local.toml .secrets .env.production .vars token.local gh/hosts.yml rclone/rclone.conf auth.json key.pem id.key home/.config/pi/agent/models.json home/.config/omp/profiles/god/agent/models.yml gone.txt nested/.env nested/age.txt nested/.git/config sub/ sub/.env; do
         if grep -qxF -- "$unwanted" <<<"$list"; then fail "$label: $unwanted is in the archive"; fi
     done
 }

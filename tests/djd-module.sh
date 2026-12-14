@@ -16,7 +16,7 @@
 #
 # The task is run as a script with the variables mise's #USAGE parsing would hand it, so mise's own refusal of a
 # word outside the choices is not covered here; the last check only compares the #USAGE choices line with `order`.
-# `mise` and `sudo` are stubs on PATH: the real ones would touch the machine.
+# `mise` is a stub on PATH: the real one would touch the machine.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -35,11 +35,7 @@ case "$*" in
 "bootstrap unapply"*) exit "${STUB_UNAPPLY_STATUS:-0}" ;;
 esac
 STUB
-cat >"$stubs/sudo" <<'STUB'
-#!/bin/sh
-printf 'sudo|%s\n' "$*" >>"$HOME/log"
-STUB
-chmod +x "$stubs/mise" "$stubs/sudo"
+chmod +x "$stubs/mise"
 export PATH="$stubs:$PATH"
 
 fail() {

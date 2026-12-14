@@ -47,7 +47,7 @@ process.env.HERDR_SOCKET_PATH = socketPath;
 process.env.HERDR_PANE_ID = "pane-test";
 if (scenario === "nested") process.env.PI_SESSION_ID = "parent-session";
 
-const { default: register } = await import(`${extension}?scenario=${scenario}`);
+const { default: register } = await import(extension);
 const handlers = new Map<string, (...args: any[]) => any>();
 register({
     on: (name: string, handler: (...args: any[]) => any) => handlers.set(name, handler),

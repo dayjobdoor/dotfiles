@@ -163,19 +163,29 @@ while IFS= read -r var; do
     }
 done < <(grep -rhoE --exclude=docs 'DJD_[A-Z][A-Z0-9_]*' $code | sort -u)
 
-# 4. test scripts: each is listed in directory.md and run by a task. A task names a test by its path, or by its bare
-# name in a list of test:offline. A bare name that occurs in any task file passes, so tighten the pattern if a test
-# gets a common word for a name.
+# 4. test scripts: each is listed in directory.md and run by a task. A task names a test by its path, or test:offline
+# names it both in its choices and in the default list that `mise run test` runs.
+offline=.mise/tasks/test/offline
+choices=$(sed -n 's/^#USAGE arg "\[test\]\.\.\.".*{ choices \(.*\); }$/\1/p' "$offline")
+# shellcheck disable=SC2016 # the ${...} is the literal text of the read line
+defaults=" $(sed -n 's/^read -ra tests <<<"\${usage_test:-\(.*\)}"$/\1/p' "$offline") "
 for t in tests/*.sh; do
     name=${t##*/}
     grep -qF -- "$name" docs/directory.md || {
         echo "lint: docs/directory.md does not name $t" >&2
         broken=1
     }
-    grep -rqE -- "[ \"/]${name%.sh}(\.sh|[ \"])" .mise/tasks || {
-        echo "lint: no task in .mise/tasks/ runs $t" >&2
+    grep -rqF -- "$t" .mise/tasks && continue
+    case $choices in *"\"${name%.sh}\""*) ;; *)
+        echo "lint: no task in .mise/tasks/ runs $t, and the choices of $offline miss it" >&2
         broken=1
-    }
+        ;;
+    esac
+    case $defaults in *" ${name%.sh} "*) ;; *)
+        echo "lint: the default list of $offline misses $t, so mise run test skips it" >&2
+        broken=1
+        ;;
+    esac
 done
 
 [ "$broken" -eq 0 ] || exit 1

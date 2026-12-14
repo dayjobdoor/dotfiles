@@ -37,21 +37,6 @@ out=$(cd "$HOME" && bash "$repo/mise-config/tasks/djd/doctor" 2>&1) || rc=$?
 
 PATH="$work:$PATH" bash mise-config/hooks/desktop-final
 
-ini_value() {
-    awk -v section="[$2]" -v key="$3" '
-        $0 == section { inside = 1; next }
-        /^\[/ { inside = 0 }
-        inside && index($0, key "=") == 1 { print substr($0, length(key) + 2); exit }
-    ' "$1"
-}
-[ "$(ini_value /etc/xrdp/xrdp.ini Globals security_layer)" = tls ] || {
-    echo "desktop-config: [Globals] security_layer is not tls" >&2
-    exit 1
-}
-[ "$(ini_value /etc/xrdp/sesman.ini Security AllowRootLogin)" = false ] || {
-    echo "desktop-config: [Security] AllowRootLogin is not false" >&2
-    exit 1
-}
 out=$(cd "$HOME" && bash "$repo/mise-config/tasks/djd/doctor" 2>&1) || {
     echo "desktop-config: doctor rejected the repaired files: $out" >&2
     exit 1

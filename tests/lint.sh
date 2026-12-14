@@ -26,14 +26,12 @@ mkdir "$work/secrets-bin"
 printf '#!/bin/sh\necho "git repository is not readable" >&2\nexit 128\n' >"$work/secrets-bin/git"
 cat >"$work/secrets-bin/gitleaks" <<'EOF'
 #!/bin/sh
-printf '%s\n' "$1" >>"$GITLEAKS_LOG"
 [ "$1" = "$GITLEAKS_ALLOW" ]
 EOF
 chmod +x "$work/secrets-bin"/*
 run_secrets() {
     rc=0
-    : >"$work/gitleaks.log"
-    env PATH="$work/secrets-bin:/usr/bin:/bin" GITLEAKS_LOG="$work/gitleaks.log" GITLEAKS_ALLOW="$1" \
+    env PATH="$work/secrets-bin:/usr/bin:/bin" GITLEAKS_ALLOW="$1" \
         bash .mise/tasks/lint/secrets >"$work/out" 2>"$work/err" || rc=$?
 }
 mkdir .git
