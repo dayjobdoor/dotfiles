@@ -11,7 +11,6 @@ DJD_DIR="$HOME/.dotfiles"
 
 # the canonical order, so later modules win key collisions
 order=(agent server full warp secrets)
-modules=()
 # usage hands variadic args over as one shell-quoted string; its choices limit the words to known modules, and the
 # loop below refuses any other word, so the names are safe as array subscripts
 read -ra modules <<<"${usage_module:-}"
@@ -75,11 +74,9 @@ add)
     exec mise run djd:apply
     ;;
 remove)
-    removed=()
     for m in "${modules[@]}"; do
         if [ -z "${on[$m]:-}" ]; then echo "djd: $m is not selected; unapplying anything it left behind" >&2; fi
         unset "on[$m]"
-        removed+=("$m")
     done
     if [ -n "${on[full]:-}" ] && [ -z "${on[agent]:-}" ]; then
         echo "djd: full requires agent; remove full first" >&2
@@ -89,7 +86,7 @@ remove)
     # place; a retry has to unapply them
     write_selection
     unset MISE_ENV
-    for m in "${removed[@]}"; do
+    for m in "${modules[@]}"; do
         mise bootstrap unapply "$m" --yes
         if [ "$m" = server ]; then
             # the unapply deletes the sshd drop-in and daemon.json and leaves the firewall rules (tests/vm-checks.sh

@@ -43,12 +43,11 @@ collect() { # source, expected number of pins, then the pins that the source's s
     done
     for f in .github/workflows/*.yaml; do
         count=$(awk '/^[ \t]*-[ \t]+uses:[ \t]*jdx\/mise-action@/ { n++ } END { print n + 0 }' "$f")
-        mapfile -t action_pins < <(awk '
+        collect "$f" "$count" $(awk '
             /^[ \t]*-[ \t]+/ { mise_action = 0 }
             /^[ \t]*-[ \t]+uses:[ \t]*jdx\/mise-action@/ { mise_action = 1 }
             mise_action && $1 == "version:" && $2 ~ /^[0-9][0-9.]*$/ { print $2 }
         ' "$f")
-        collect "$f" "$count" "${action_pins[@]}"
     done
 }
 if [ "$(sort -u <<<"$pins" | grep -c .)" -ne 1 ]; then
