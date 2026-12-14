@@ -95,10 +95,10 @@
 # a bare `helper =` resets the helpers that the system config set, so gh is the only one asked. The absolute shim
 # path does not depend on the PATH of whatever runs git
 [credential "https://github.com"]
-	helper = 
+	helper =
 	helper = !$HOME/.local/share/mise/shims/gh auth git-credential
 [credential "https://gist.github.com"]
-	helper = 
+	helper =
 	helper = !$HOME/.local/share/mise/shims/gh auth git-credential
 
 # git-lfs (a base tool) cleans and smudges the files that .gitattributes marks `filter=lfs`; required makes a

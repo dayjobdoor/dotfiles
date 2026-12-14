@@ -125,7 +125,7 @@ watchexec = "latest" # auto runner
 "npm:@testsprite/testsprite-cli" = "latest"  # test
 "npm:@cyberstrike-io/cyberstrike" = "latest"
 "npm:console-ninja" = "latest"
-# "npm:omp-web" = "latest" 
+# "npm:omp-web" = "latest"
 # "npm:specsmd" = "latest" # agents spec
 # "npm:react-scan" = "latest"
 # "npm:jj-ryu" = "latest"
@@ -214,7 +214,7 @@ auto-doc = "latest"
 "github:koki-develop/clive" = "latest"       # auto command
 "github:smallstep/cli" = "latest"            # auth
 "github:fatedier/frp" = "latest"             # reverse proxy
-"github:jonaslu/ain" = "latest"              # curl 
+"github:jonaslu/ain" = "latest"              # curl
 "github:reviewdog/reviewdog" = "latest"      # review
 "github:syncthing/syncthing" = "latest"      # file sync
 "github:ankitpokhrel/jira-cli" = "latest"
@@ -320,16 +320,16 @@ ast-grep = "latest"
 # "cargo:gittype" = "latest"
 # "cargo:kameo_console" = "latest"
 
-# "cargo:rustlings" = "latest" 
-# "cargo:cargo-audit" = "latest" 
-# "cargo:cargo-deny" = "latest" 
-# "cargo:cargo-generate" = "latest" 
-# "cargo:cargo-leptos" = "latest" 
-# "cargo:worker-build" = "latest" 
+# "cargo:rustlings" = "latest"
+# "cargo:cargo-audit" = "latest"
+# "cargo:cargo-deny" = "latest"
+# "cargo:cargo-generate" = "latest"
+# "cargo:cargo-leptos" = "latest"
+# "cargo:worker-build" = "latest"
 
 # "cargo:vaultwarden" = "latest" # bitwarden oss
 # "cargo:abenz1267/walker" = "latest"
-# "cargo:memvid" = "latest" 
+# "cargo:memvid" = "latest"
 # "cargo:tw93/Kaku" = "latest" # AI terminal
 
 # "github:Hmbown/CodeWhale" = "latest" # AI Agent
@@ -426,7 +426,7 @@ maven = "latest"
 "github:iofficeai/officecli" = "latest" # C#
 # "github:manaflow-ai/cmux" = "latest"       # Swift
 # "github:basecamp/writebook" = "latest"       # ruby
-# "github:ClusterVR/ClusterCreatorKit" = "latest" 
+# "github:ClusterVR/ClusterCreatorKit" = "latest"
 
 # =============================================================================
 # Shell / editors / media / misc: grouped by purpose, across languages
