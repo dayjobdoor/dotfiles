@@ -50,10 +50,10 @@ fi
 # loading a stale one. `djd apply` clears the cache, so a tool that moved without a new path or arguments
 # regenerates its script on the next shell.
 _djd_init() {
-    local file sum
+    local file cmdline
     (( $+commands[$1] )) || return 0
-    sum=${${(j: :)@:2}//[^[:alnum:]]/_} # the command line itself, no fork for a checksum
-    file=$XDG_CACHE_HOME/zsh/init/$1-${${commands[$1]:A}//[^[:alnum:]]/_}-$sum.zsh
+    cmdline=${${(j: :)@:2}//[^[:alnum:]]/_} # no fork for a checksum
+    file=$XDG_CACHE_HOME/zsh/init/$1-${${commands[$1]:A}//[^[:alnum:]]/_}-$cmdline.zsh
     if [[ ! -s $file ]]; then
         mkdir -p ${file:h}
         # write aside and rename, so an interrupted or concurrent shell never leaves a partial file

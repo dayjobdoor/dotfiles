@@ -4,9 +4,9 @@ swipe:
     begin:
       command: xdotool mousedown 1 # hold the left button
     update:
-      command: xdotool mousemove_relative -- $move_x, $move_y # move the pointer
-      interval: 0.01 # short update interval
-      accel: 2 # pointer acceleration
+      command: xdotool mousemove_relative -- $move_x, $move_y
+      interval: 0.01
+      accel: 2
     end:
       command: xdotool mouseup 1 # release the left button
   4: # four fingers: workspaces, through the Ctrl+Alt+arrow shortcuts that XFCE binds by default

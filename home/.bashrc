@@ -33,13 +33,13 @@ fi
 # argument below, regenerates the script instead of loading a stale one. `djd apply` clears the cache, so a tool
 # that moved without a new path or arguments regenerates its script on the next shell.
 _djd_init() {
-    local bin file sum
+    local bin file cmdline
     bin=$(command -v "$1") || return 0
     # resolved: mise's `latest` directory stays the same path while the version behind it changes
     bin=$(readlink -f "$bin")
-    sum="${*:2}"
-    sum=${sum//[!A-Za-z0-9]/_} # the command line itself, no fork for a checksum
-    file="$XDG_CACHE_HOME/bash/init/$1-${bin//[!A-Za-z0-9]/_}-$sum.bash"
+    cmdline="${*:2}"
+    cmdline=${cmdline//[!A-Za-z0-9]/_} # no fork for a checksum
+    file="$XDG_CACHE_HOME/bash/init/$1-${bin//[!A-Za-z0-9]/_}-$cmdline.bash"
     if [ ! -s "$file" ]; then
         mkdir -p "${file%/*}"
         # write aside and rename, so an interrupted or concurrent shell never leaves a partial file

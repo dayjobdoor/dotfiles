@@ -1,47 +1,11 @@
+# Only the values that differ from `lazydocker --config`. lazydocker fills in the rest.
 gui:
-  scrollHeight: 2
-  language: "auto"
-  border: "single"
+  border: single
   theme:
-    activeBorderColor:
-      - green
-      - bold
     inactiveBorderColor:
       - white
-    selectedLineBgColor:
-      - blue
-    optionsTextColor:
-      - blue
-  returnImmediately: false
-  wrapMainPanel: true
-  sidePanelWidth: 0.333
-  showBottomLine: true
-  expandFocusedSidePanel: false
-  screenMode: "normal"
-  containerStatusHealthStyle: "long"
-logs:
-  timestamps: false
-  since: '60m'
-  tail: ''
-commandTemplates:
-  dockerCompose: docker compose
-  restartService: '{{ .DockerCompose }} restart {{ .Service.Name }}'
-  up:  '{{ .DockerCompose }} up -d'
-  down: '{{ .DockerCompose }} down'
-  downWithVolumes: '{{ .DockerCompose }} down --volumes'
-  upService:  '{{ .DockerCompose }} up -d {{ .Service.Name }}'
-  startService: '{{ .DockerCompose }} start {{ .Service.Name }}'
-  stopService: '{{ .DockerCompose }} stop {{ .Service.Name }}'
-  serviceLogs: '{{ .DockerCompose }} logs --since=60m --follow {{ .Service.Name }}'
-  viewServiceLogs: '{{ .DockerCompose }} logs --follow {{ .Service.Name }}'
-  rebuildService: '{{ .DockerCompose }} up -d --build {{ .Service.Name }}'
-  recreateService: '{{ .DockerCompose }} up -d --force-recreate {{ .Service.Name }}'
-  allLogs: '{{ .DockerCompose }} logs --tail=300 --follow'
-  viewAlLogs: '{{ .DockerCompose }} logs'
-  dockerComposeConfig: '{{ .DockerCompose }} config'
-  checkDockerComposeConfig: '{{ .DockerCompose }} config --quiet'
-  serviceTop: '{{ .DockerCompose }} top {{ .Service.Name }}'
 stats:
+  # a list replaces the default one whole, so the memory graph is repeated as it is
   graphs:
     - caption: CPU (%)
       statPath: DerivedStats.CPUPercentage
