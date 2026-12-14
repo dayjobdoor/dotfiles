@@ -81,8 +81,8 @@ ok .profile puts the shims on PATH
 
 # the agent module's [env] reaches a shimmed tool in a plain `docker run`, and pi and omp each get their config
 # PI_TELEMETRY is 0 and DO_NOT_TRACK is 1, so node prints their concatenation: 01
-docker run --rm "$image" sh -c 'node -p "process.env.PI_TELEMETRY + process.env.DO_NOT_TRACK"' | grep -qx 01
-docker run --rm "$image" sh -c 'node -p "process.env.PI_CODING_AGENT_DIR + process.env.OMP_PROFILE"' | grep -qx "/home/dayjobdoor/.config/pi/agentgod"
+grep -qx 01 <<<"$(docker run --rm "$image" sh -c 'node -p "process.env.PI_TELEMETRY + process.env.DO_NOT_TRACK"')"
+grep -qx "/home/dayjobdoor/.config/pi/agentgod" <<<"$(docker run --rm "$image" sh -c 'node -p "process.env.PI_CODING_AGENT_DIR + process.env.OMP_PROFILE"')"
 # the global instructions are links into the checkout's home/.config, and not empty
 docker run --rm "$image" zsh -lc '
     set -e
@@ -94,8 +94,8 @@ docker run --rm "$image" zsh -lc '
 '
 ok agent env without a login shell, pi and omp config
 # an alias replaces a command and is a mise [shell_alias]; a shortcut is a zsh-abbr abbreviation (never both)
-docker run --rm "$image" mise shell-alias get cat | grep -qx 'bat -p'
-docker run --rm "$image" mise shell-alias get tree | grep -qx 'tree -C'
+grep -qx 'bat -p' <<<"$(docker run --rm "$image" mise shell-alias get cat)"
+grep -qx 'tree -C' <<<"$(docker run --rm "$image" mise shell-alias get tree)"
 if docker run --rm "$image" mise shell-alias get ll >/dev/null 2>&1; then
     echo "ll is a mise shell_alias, but it is a shortcut and belongs in zsh-abbr" >&2
     exit 1

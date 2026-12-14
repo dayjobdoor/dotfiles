@@ -92,7 +92,7 @@ jobs:
 
             # the fetch above saw no such tag, so one pushed since then points at another commit: releasing
             # HEAD_SHA under it would be wrong, and a re-run recomputes the tag
-            if git ls-remote --tags origin "refs/tags/${new_tag}" | grep -q .; then
+            if grep -q . <<<"$(git ls-remote --tags origin "refs/tags/${new_tag}")"; then
               echo "tag ${new_tag} appeared on the remote after the fetch; re-run to compute the next tag" >&2
               exit 1
             fi

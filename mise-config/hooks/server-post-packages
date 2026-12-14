@@ -9,7 +9,7 @@ set -euo pipefail
 grant_docker() {
     local u
     u=$(id -un)
-    id -nG "$u" | grep -qw docker || sudo usermod -aG docker "$u"
+    grep -qw docker <<<"$(id -nG "$u")" || sudo usermod -aG docker "$u"
 }
 
 # DJD_SKIP_SSH_CHECKS=1 for a machine reached some other way (a VM console, `incus exec`, `multipass exec`)

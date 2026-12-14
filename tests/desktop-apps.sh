@@ -80,7 +80,7 @@ launch_window() {
     read -ra words <<<"$(main_exec "$3" | sed -E 's/%[A-Za-z]//g')"
     sid=$(pgrep -o -u "$(id -u)" -x xfce4-session) || fail "$app: no xfce4-session to show a window in"
     mapfile -t session < <(tr '\0' '\n' <"/proc/$sid/environ" | grep -E '^(DISPLAY|XAUTHORITY|DBUS_SESSION_BUS_ADDRESS)=' || true)
-    printf '%s\n' "${session[@]}" | grep -q '^DISPLAY=' || fail "$app: xfce4-session has no DISPLAY"
+    grep -q '^DISPLAY=' < <(printf '%s\n' "${session[@]}") || fail "$app: xfce4-session has no DISPLAY"
     windows_of "$class" >"$tmp/$app.before"
     start=$SECONDS
     env "${session[@]}" setsid timeout 60 "${words[@]}" >"$tmp/$app.out" 2>"$tmp/$app.err" </dev/null &

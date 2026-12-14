@@ -126,7 +126,7 @@ for unit in ssh.socket avahi-daemon xrdp docker; do
     }
 done
 ok services
-id -nG "$USER" | grep -qw docker
+grep -qw docker <<<"$(id -nG "$USER")"
 ok docker group
 # the system locale stays English (pam_env reads /etc/default/locale, which 26.04 links to /etc/locale.conf); the
 # desktop session sets ja_JP.UTF-8 in ~/.xsession, and that locale has to exist
@@ -212,8 +212,8 @@ ok brave keeps its sandbox
 
 # desktop-final puts the user in the groups that Wireshark captures through and fusuma reads input through. The Electron
 # profile (Obsidian, Ferdium) is loaded where AppArmor runs, and only that is checked: a kernel without it has nothing to load.
-getent group wireshark | grep -qw "$(id -un)"
-getent group input | grep -qw "$(id -un)"
+grep -qw "$(id -un)" <<<"$(getent group wireshark)"
+grep -qw "$(id -un)" <<<"$(getent group input)"
 if [ -d /sys/kernel/security/apparmor ]; then
     sudo grep -q '^djd-obsidian ' /sys/kernel/security/apparmor/profiles
     sudo grep -q '^djd-ferdium ' /sys/kernel/security/apparmor/profiles
