@@ -4,6 +4,7 @@ What each release changed, newest first, in the style of [Keep a Changelog](http
 
 ## Unreleased
 
+- Workflows: mise-action 5.5.0 (Dependabot, #5).
 - Workflows: mise-action 5.4.0 (Dependabot, #4).
 - mise 2026.12.2 (was 2026.10.23) in every pin. Its bundled aqua registry knows the Bitwarden CLI assets renamed in `cli-v2026.11.0` (`bw-bit-linux-*`); with 2026.10.23, `bitwarden = "latest"` found no asset and `full-weekly.yaml` failed every week since 2026-11-22.
 - desktop: fcitx5 starts with the RDP session (`home/.config/autostart/org.fcitx.Fcitx5.desktop`), so Mozc is on from the first window. Ubuntu's fcitx5 ships no autostart entry and the final hook purges im-config, so until now fcitx5 never ran: a login to the published image had no fcitx5 process. With the entry, a login to the image in Docker and in a microsandbox microVM had fcitx5 with the group `keyboard-us` + `mozc`, and `nihongo` typed into xfce4-terminal came out as 日本語.
