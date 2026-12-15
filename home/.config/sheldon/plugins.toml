@@ -1,6 +1,6 @@
 # zsh plugins, fetched and sourced by sheldon (`sheldon source` in ~/.config/zsh/.zshrc).
 # Every plugin is pinned to a commit with `rev`, because a default branch would put whatever it holds that day into
-# shells that may see secrets. To update one, set a newer `rev` and run `djd apply`; hooks/sheldon-lock then fetches it.
+# shells that may see secrets. docs/maintenance.md#update-a-pinned-zsh-plugin has the update steps.
 # Sheldon checks out the submodules of a plugin at the commit that the plugin pins, so zsh-abbr brings its own
 # zsh-job-queue. A plugin loads in file order, and zsh-defer comes first because the others are sourced through it.
 shell = "zsh"

@@ -53,8 +53,9 @@ RUN for f in obsidian ferdium; do \
       fi; \
     done
 COPY --chown=dayjobdoor:dayjobdoor . /home/dayjobdoor/.dotfiles
-# The RUN below also fetches the zsh plugins at the revisions that ~/.config/sheldon/plugins.toml pins (the final hook does that
-# on a VM, after the tools; here the tools came in a pass of their own, and the ENV PATH below does not exist yet).
+# The RUN below also fetches the zsh plugins at the revisions that ~/.config/sheldon/plugins.toml pins (the final
+# hook does that on a VM, after the tools; here the tools came in a pass of their own, and the ENV PATH below does
+# not exist yet).
 RUN DJD_BOOTSTRAP_FLAGS="--only dotfiles" ~/.dotfiles/install.sh \
     && ~/.local/share/mise/shims/sheldon lock
 COPY --chmod=0755 .devcontainer/desktop-entrypoint.sh /usr/local/bin/djd-desktop-entrypoint

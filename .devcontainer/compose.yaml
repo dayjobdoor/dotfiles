@@ -4,8 +4,6 @@ services:
     build:
       context: ..
       dockerfile: .devcontainer/Dockerfile
-      args:
-        DJD_MODULES: "agent"
       secrets:
         - github_token
     hostname: container

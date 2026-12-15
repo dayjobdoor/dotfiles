@@ -157,9 +157,9 @@ pre-user = 'z=$(command -v zsh); u=$(id -un); [ "$(getent passwd "$u" | cut -d: 
 # Symlink entries refuse real files; hooks/dotfile-conflicts moves them aside (dotfiles part only).
 pre-dotfiles = "~/.config/mise/hooks/dotfile-conflicts home"
 # final purges screen lockers, im-config and the pulseaudio daemon, makes xrdp TLS-only without root logins, removes the
-# vnc-any and neutrinordp-any sessions, and sets up
-# the groups and the AppArmor profile of the desktop apps (hooks/desktop-final); then it fetches the zsh plugins that
-# sheldon names (hooks/sheldon-lock), which needs the tools phase to have installed sheldon.
+# vnc-any and neutrinordp-any sessions, and sets up the groups and the AppArmor profile of the desktop apps
+# (hooks/desktop-final); then it fetches the zsh plugins that sheldon names (hooks/sheldon-lock), which needs the tools
+# phase to have installed sheldon.
 final = "~/.config/mise/hooks/desktop-final && ~/.config/mise/hooks/sheldon-lock"
 
 [dotfile_groups.home]

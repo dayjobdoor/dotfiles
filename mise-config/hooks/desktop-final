@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# The base's final hook (declared in config.toml, phase `final`, after the tools): purges the
-# packages that break xrdp sessions, lets the user capture with Wireshark, read the touchpad and run the Electron
+# The base's final hook (declared in config.toml, phase `final`, after the tools): purges the packages that break xrdp
+# sessions, lets the user capture with Wireshark, read the touchpad and run the Electron
 # apps with their sandbox, pins the xrdp security settings and removes the vnc-any and neutrinordp-any sessions
-# from xrdp.ini. It downloads nothing, because the Docker
-# build runs it in its first RUN, which has no GitHub token (the tools phase gets one in the second). Every run
-# must be safe to repeat.
+# from xrdp.ini. It downloads nothing, because the Docker build runs it in its first RUN, which has no GitHub token
+# (the tools phase gets one in the second). Every run must be safe to repeat.
 set -euo pipefail
 
 # Screen lockers blank xrdp sessions and im-config breaks xrdp logins. A pulseaudio daemon next to pipewire-pulse
@@ -33,9 +32,9 @@ fi
 
 # Refuse the weak xrdp settings: "negotiate" lets a client fall back to the RDP security layer, and sesman allows
 # root logins. Every run checks security_layer=tls and AllowRootLogin=false and rewrites a line that differs. The
-# daemon that the xrdp package started keeps the settings it read, so a
-# running one is restarted once per change (the stamp), unless an RDP session is open: a restart would end the
-# session an apply may be running over, and the next apply tries again.
+# daemon that the xrdp package started keeps the settings it read, so a running one is restarted once per change
+# (the stamp), unless an RDP session is open: a restart would end the session an apply may be running over, and the
+# next apply tries again.
 changed=
 ini_value() {
     awk -v section="[$2]" -v key="$3" '
