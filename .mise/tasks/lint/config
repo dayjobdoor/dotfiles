@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="mise TOML formatting, task definitions (djd included) and the pinned mise release"
+#MISE description="mise TOML formatting, task definitions (djd included), the pinned mise release and the pi and omp config that must match"
 #USAGE flag "--fix" help="Rewrite TOML formatting instead of reporting it"
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
@@ -60,4 +60,17 @@ if ! cmp -s home/.config/pi/agent/AGENTS.md home/.config/omp/profiles/god/agent/
     echo "lint: home/.config/pi/agent/AGENTS.md and home/.config/omp/profiles/god/agent/RULES.md differ; keep them identical" >&2
     exit 1
 fi
-echo "ok mise"
+# every omp plugin is also a pi package, and maintenance.md keeps the two on one version
+pi_pins=$(sed -n 's/^ *"npm:\(@*[^@"]*\)@\([^"]*\)",*$/\1 \2/p' home/.config/pi/agent/settings.json)
+omp_pins=$(sed -n '/"dependencies"/,/}/s/^ *"\([^"]*\)": "\([^"]*\)",*$/\1 \2/p' home/.config/omp/profiles/god/plugins/package.json)
+[ -n "$omp_pins" ] || {
+    echo "lint: no dependencies found in home/.config/omp/profiles/god/plugins/package.json" >&2
+    exit 1
+}
+while IFS= read -r pin; do
+    grep -qxF -- "$pin" <<<"$pi_pins" || {
+        echo "lint: omp plugin ${pin% *}@${pin#* } has no equal pin in home/.config/pi/agent/settings.json" >&2
+        exit 1
+    }
+done <<<"$omp_pins"
+echo "ok config"
