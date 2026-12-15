@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="jactionlint over the workflows and dependabot.yml, the release installer token, runner labels against .actrc, hadolint, the dockerignore patterns, compose config"
+#MISE description="no *.yml workflow, jactionlint over the workflows and dependabot.yml, the release installer token, runner labels against .actrc, hadolint, the dockerignore patterns, compose config"
 #MISE tools={jactionlint="latest", hadolint="latest", shellcheck="latest"}
 set -euo pipefail
 cd "$(dirname "$0")/../../.."

@@ -119,7 +119,7 @@ jobs:
         with:
           version: 2026.12.2
           install: false
-      - name: cloud-init, install server, firewall, services, module removal
+      - name: cloud-init, install server and warp, firewall, services, module removal
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: mise trust .mise/config.toml && mise run test:vm

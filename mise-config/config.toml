@@ -259,13 +259,10 @@ fc-cache -f "$d"
 # newest eligible releases (the three-day minimum_release_age applies) and changes the version line only; `mise up --bump`
 # would also move a pin, but rewrites the whole table in its own formatting (strip_components becomes a string, the
 # platform tables become one inline table). (The backend leaves a .AppImage or .deb as one raw file; the postinstalls below
-# do the unpacking.) HackGen stays an `http:` tool above: its release carries no digest for mise to check.
+# do the unpacking.)
 # Each postinstall puts one program in the tool's own bin/ (mise shims only that dir), so the helpers next to it, such
-# as chrome-sandbox, stay off PATH, and copies the menu entry and icon out, with Exec on the mise shim. Obsidian and
-# Ferdium are Electron apps: Ubuntu blocks unprivileged user namespaces for programs without an AppArmor profile, and
-# their sandbox needs them, so /etc/apparmor.d/djd-electron below allows them for these two programs only. Nothing here
-# passes --no-sandbox (tests/vm-checks.sh checks the menu entries). Vicinae's AppImage is unpacked once, so it needs
-# no FUSE.
+# as chrome-sandbox, stay off PATH, and copies the menu entry and icon out, with Exec on the mise shim. Nothing here
+# passes --no-sandbox (tests/vm-checks.sh checks the menu entries).
 [tools."github:obsidianmd/obsidian-releases"]
 version = "1.15.1"
 strip_components = 1

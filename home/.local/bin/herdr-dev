@@ -163,7 +163,7 @@ elif server_running; then
             herdr pane run "$P" lazydocker >/dev/null
         fi
     }
-    ensure_dev_layout || echo "herdr-dev: the dev preset failed; attaching to the existing session" >&2
+    ensure_dev_layout || echo "herdr-dev: the dev preset failed" >&2
 fi
 
 # 3) attach (from inside herdr it only builds)
