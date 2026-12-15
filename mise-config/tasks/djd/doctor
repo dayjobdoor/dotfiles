@@ -48,14 +48,17 @@ fi
 # directories that are there. `sheldon source` would fetch on a stale lock, and a doctor changes nothing.
 config="${XDG_CONFIG_HOME:-$HOME/.config}/sheldon/plugins.toml"
 lock="${XDG_DATA_HOME:-$HOME/.local/share}/sheldon/plugins.lock"
-if [ ! -s "$lock" ]; then
-    fail plugins "no sheldon lock at $lock; run djd apply"
+if [ ! -s "$lock" ] || [ ! -r "$lock" ]; then
+    fail plugins "no readable sheldon lock at $lock; run djd apply"
 elif [ "$config" -nt "$lock" ]; then
     fail plugins "$config is newer than its lock; run djd apply"
-elif missing=$(sed -nE 's/^source_dir = "(.*)"$/\1/p' "$lock" | while read -r dir; do [ -d "$dir" ] || echo "$dir"; done) && [ -n "$missing" ]; then
-    fail plugins "a plugin directory is missing: $(head -n1 <<<"$missing"); run djd apply"
 else
-    ok plugins
+    missing=$(sed -nE 's/^source_dir = "(.*)"$/\1/p' "$lock" | while read -r dir; do [ -d "$dir" ] || echo "$dir"; done)
+    if [ -n "$missing" ]; then
+        fail plugins "a plugin directory is missing: $(head -n1 <<<"$missing"); run djd apply"
+    else
+        ok plugins
+    fi
 fi
 
 # bootstrap status cannot see what the hooks enforce: they run on every apply and are imperative

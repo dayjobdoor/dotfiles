@@ -21,6 +21,10 @@ if [ -z "${GITHUB_TOKEN+x}" ]; then
     exit 1
 fi
 export GITHUB_TOKEN
+# the value stays out of act's argv (and ps): act reads a named secret from the environment, and prompts for an
+# empty one, which therefore goes as GITHUB_TOKEN=
+secret=(-s GITHUB_TOKEN)
+[ -n "$GITHUB_TOKEN" ] || secret=(-s GITHUB_TOKEN=)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 # the scratch repository below must not pick up the host's git config (a signing key, hooks, an excludesfile)
@@ -34,20 +38,20 @@ git -C "$work" -c user.name=act -c user.email=act@localhost commit -qm "act $(gi
 git -C "$work" remote add origin https://github.com/dayjobdoor/dotfiles.git
 
 cd "$work"
-# runner images and options come from .actrc; an explicit empty assignment keeps act from prompting for a token
+# runner images and options come from .actrc
 if [ "${usage_dry_run:-false}" = true ]; then
     printf '{"ref": "refs/tags/0.0.1"}\n' >"$work/tag.json"
     printf '{"workflow_run": {"conclusion": "success", "event": "push", "head_branch": "main",
         "head_repository": {"full_name": "dayjobdoor/dotfiles"}}}\n' >"$work/run.json"
-    act push -n -W .github/workflows/ci.yaml -s "GITHUB_TOKEN=${GITHUB_TOKEN}"
-    act push -n -W .github/workflows/docs.yaml -s "GITHUB_TOKEN=${GITHUB_TOKEN}"
-    act workflow_dispatch -n -W .github/workflows/full-weekly.yaml -s "GITHUB_TOKEN=${GITHUB_TOKEN}"
-    act workflow_run -n -W .github/workflows/tag.yaml -e "$work/run.json" -s "GITHUB_TOKEN=${GITHUB_TOKEN}"
-    act push -n -W .github/workflows/push.yaml -e "$work/tag.json" -s "GITHUB_TOKEN=${GITHUB_TOKEN}"
+    act push -n -W .github/workflows/ci.yaml "${secret[@]}"
+    act push -n -W .github/workflows/docs.yaml "${secret[@]}"
+    act workflow_dispatch -n -W .github/workflows/full-weekly.yaml "${secret[@]}"
+    act workflow_run -n -W .github/workflows/tag.yaml -e "$work/run.json" "${secret[@]}"
+    act push -n -W .github/workflows/push.yaml -e "$work/tag.json" "${secret[@]}"
     exit
 fi
 for job in "${selected[@]}"; do
     echo "ci: $job"
     # .actrc maps both runner labels to one image, so one matrix entry runs each job once
-    act push -W .github/workflows/ci.yaml -j "$job" --matrix runner:ubuntu-26.04 -s "GITHUB_TOKEN=${GITHUB_TOKEN}"
+    act push -W .github/workflows/ci.yaml -j "$job" --matrix runner:ubuntu-26.04 "${secret[@]}"
 done

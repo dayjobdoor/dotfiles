@@ -6,11 +6,7 @@
 set -euo pipefail
 
 # a refused apply grants nothing, so this runs after the checks below
-grant_docker() {
-    local u
-    u=$(id -un)
-    grep -qw docker <<<"$(id -nG "$u")" || sudo usermod -aG docker "$u"
-}
+grant_docker() { sudo usermod -aG docker "$(id -un)"; }
 
 # DJD_SKIP_SSH_CHECKS=1 for a machine reached some other way (a VM console, `incus exec`, `multipass exec`)
 if [ "${DJD_SKIP_SSH_CHECKS:-}" = 1 ]; then

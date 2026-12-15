@@ -7,10 +7,10 @@ set -euo pipefail
 # which `gh run view` shows without the log; the command is cut to one short line, and its text holds no secret
 # because the token is only ever forwarded by name.
 on_err() {
-    echo "FAIL line $1: $2" >&2
-    [ -z "${GITHUB_ACTIONS:-}" ] || printf '::error::test line %s: %.300s\n' "$1" "${2//$'\n'/ }"
+    echo "FAIL line $2 (exit $1): $3" >&2
+    [ -z "${GITHUB_ACTIONS:-}" ] || printf '::error::test line %s (exit %s): %.300s\n' "$2" "$1" "${3//$'\n'/ }"
 }
-trap 'on_err "$LINENO" "$BASH_COMMAND"' ERR
+trap 'on_err "$?" "$LINENO" "$BASH_COMMAND"' ERR
 
 image=${usage_image:-${1:-djd:latest}}
 ok() { echo "ok $*"; }
@@ -81,9 +81,8 @@ docker run --rm "$image" env -i HOME=/home/dayjobdoor bash -lc 'rg --version' >/
 ok .profile puts the shims on PATH
 
 # the agent module's [env] reaches a shimmed tool in a plain `docker run`, and pi and omp each get their config
-# DO_NOT_TRACK is 1
 grep -qx 1 <<<"$(docker run --rm "$image" sh -c 'node -p process.env.DO_NOT_TRACK')"
-grep -qx "/home/dayjobdoor/.config/pi/agentgod" <<<"$(docker run --rm "$image" sh -c 'node -p "process.env.PI_CODING_AGENT_DIR + process.env.OMP_PROFILE"')"
+grep -qx "/home/dayjobdoor/.config/pi/agent god" <<<"$(docker run --rm "$image" sh -c 'node -p "process.env.PI_CODING_AGENT_DIR + \" \" + process.env.OMP_PROFILE"')"
 # the global instructions are links into the checkout's home/.config, and not empty
 docker run --rm "$image" zsh -lc '
     set -e
@@ -183,8 +182,8 @@ BYE"
 '
 ok login banner stays out of command output
 
-# doctor's Ubuntu check, login shell and (for a selected module) the checks that its hooks cannot make: each
-# broken on purpose, and mended again, in one container
+# doctor's Ubuntu check and login shell, each broken on purpose and mended again, in one container; the module
+# checks that its hooks cannot make follow in containers of their own
 docker run --rm "$image" zsh -lc "$doctor_lib"'
     # /etc/os-release is a link to this file
     os=/usr/lib/os-release
@@ -311,9 +310,12 @@ docker run --rm "$image" zsh -lc "$doctor_lib"'
     step a plugin directory that is gone
     rm -rf ~/.local/share/sheldon/repos/github.com/romkatv
     doctor_says FAIL plugins "a plugin directory is missing"
+    step a lock it cannot read
+    chmod 000 "$lock"
+    doctor_says FAIL plugins "no readable sheldon lock"
     step no lock at all
     rm -f "$lock"
-    doctor_says FAIL plugins "no sheldon lock"
+    doctor_says FAIL plugins "no readable sheldon lock"
 '
 ok doctor checks the sheldon lock
 
