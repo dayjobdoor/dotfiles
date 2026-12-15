@@ -63,14 +63,20 @@ if selected server; then
     if out=$("$DJD_DIR/mise-config/hooks/sshd-keys-only" 2>&1); then ok sshd; else fail sshd "${out#djd server: }"; fi
 fi
 # every machine has xrdp: the desktop is part of the base
-{
-    if [ "$(ini_value /etc/xrdp/xrdp.ini Globals security_layer)" = tls ]; then ok xrdp-tls; else fail xrdp-tls "[Globals] in /etc/xrdp/xrdp.ini lacks security_layer=tls; run djd apply"; fi
-    if [ "$(ini_value /etc/xrdp/sesman.ini Security AllowRootLogin)" = false ]; then ok xrdp-root-login; else fail xrdp-root-login "[Security] in /etc/xrdp/sesman.ini lacks AllowRootLogin=false; run djd apply"; fi
-}
+if [ "$(ini_value /etc/xrdp/xrdp.ini Globals security_layer)" = tls ]; then
+    ok xrdp-tls
+else
+    fail xrdp-tls "[Globals] in /etc/xrdp/xrdp.ini lacks security_layer=tls; run djd apply"
+fi
+if [ "$(ini_value /etc/xrdp/sesman.ini Security AllowRootLogin)" = false ]; then
+    ok xrdp-root-login
+else
+    fail xrdp-root-login "[Security] in /etc/xrdp/sesman.ini lacks AllowRootLogin=false; run djd apply"
+fi
 
 # age.strict is off in the secrets module, so a missing or wrong key would leave its variables unset without a word
 if selected secrets; then
-    key="$HOME/.config/djd/age.txt"
+    key="$HOME/.config/djd/age.txt" # must match age.key_file in config.secrets.toml
     if [ ! -r "$key" ]; then
         fail secrets "no age key at $key; copy it from another machine"
     elif ((8#$(stat -c %a "$key") & 8#077)); then

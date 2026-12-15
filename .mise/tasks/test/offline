@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Offline tests (no network, no token) on the current tree inside an existing djd:latest, without a build"
-#USAGE arg "[test]..." var=#true help="Tests to run; all eight by default" { choices "xsession-audio" "tree-check" "djd-module" "server-hooks" "ci" "desktop-config" "lint" "herdr-state"; }
+#USAGE arg "[test]..." var=#true help="Tests to run; all by default" { choices "xsession-audio" "tree-check" "djd-module" "server-hooks" "ci" "desktop-config" "lint" "herdr-state"; }
 #USAGE flag "--image <image>" default="djd:latest" help="Image to run them in"
 set -euo pipefail
 trap 'echo "FAIL line $LINENO: $BASH_COMMAND" >&2' ERR

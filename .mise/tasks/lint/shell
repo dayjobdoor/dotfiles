@@ -9,24 +9,24 @@ fix=${usage_fix:-false}
 
 # A read loop, not mapfile: macOS still ships bash 3.2. The scripts are found by their shebang, not by a
 # list, so a new one is checked; no git, because the docker lint run has no .git. The profiles have no shebang.
-shell=(home/.profile home/.bash_profile home/.bashrc)
-files=$(mktemp)
-trap 'rm -f "$files"' EXIT
+scripts=(home/.profile home/.bash_profile home/.bashrc)
+list=$(mktemp)
+trap 'rm -f "$list"' EXIT
 # A standalone find keeps a traversal error visible to set -e; process substitution would hide its status.
-find . \( -name .git -o -name .jj -o -name node_modules \) -prune -o -type f -print0 >"$files"
+find . \( -name .git -o -name .jj -o -name node_modules \) -prune -o -type f -print0 >"$list"
 while IFS= read -r -d '' f; do
     # || true: a file without a final newline still fills first, but read exits 1
     IFS= read -r first <"$f" || true
     # sh or bash, directly or through env, with or without options (`#!/bin/bash -e`, `#!/usr/bin/env -S bash -eu`)
     if [[ $first =~ ^'#!'[[:space:]]*(/usr)?/bin/(env[[:space:]]+(-S[[:space:]]+)?)?(ba)?sh([[:space:]]|$) ]]; then
-        shell+=("${f#./}")
+        scripts+=("${f#./}")
     fi
-done <"$files"
-shellcheck "${shell[@]}"
+done <"$list"
+shellcheck "${scripts[@]}"
 # printer flags make shfmt ignore .editorconfig, so -i 4 holds for every script in the list
 if [ "$fix" = true ]; then
-    shfmt -i 4 -w "${shell[@]}"
-elif ! shfmt -i 4 -d "${shell[@]}"; then
+    shfmt -i 4 -w "${scripts[@]}"
+elif ! shfmt -i 4 -d "${scripts[@]}"; then
     echo "lint: shell is not formatted; run mise run lint:fix" >&2
     exit 1
 fi

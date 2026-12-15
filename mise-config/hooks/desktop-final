@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The base's final hook (declared in config.toml, phase `final`, after the tools): purges the
 # packages that break xrdp sessions, lets the user capture with Wireshark, read the touchpad and run the Electron
-# apps with their sandbox, and pins the xrdp security settings. It downloads nothing, because the Docker
+# apps with their sandbox, pins the xrdp security settings and removes the vnc-any and neutrinordp-any sessions
+# from xrdp.ini. It downloads nothing, because the Docker
 # build runs it in its first RUN, which has no GitHub token (the tools phase gets one in the second). Every run
 # must be safe to repeat.
 set -euo pipefail

@@ -52,8 +52,9 @@ jobs:
           git fetch --tags origin
 
           semver_pattern='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          # the newest strict SemVer tag; extra arguments narrow the `git tag -l`
           semver_latest() {
-            git tag -l '[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname |
+            git tag -l '[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname "$@" |
               while IFS= read -r candidate; do
                 if [[ "${candidate}" =~ ${semver_pattern} ]]; then
                   printf '%s\n' "${candidate}"
@@ -63,17 +64,7 @@ jobs:
           }
 
           # reuse a strict SemVer tag that already points at this commit
-          existing_tag="$(
-            git tag -l '[0-9]*.[0-9]*.[0-9]*' \
-              --points-at "$HEAD_SHA" \
-              --sort=-v:refname |
-              while IFS= read -r candidate; do
-                if [[ "${candidate}" =~ ${semver_pattern} ]]; then
-                  printf '%s\n' "${candidate}"
-                  break
-                fi
-              done
-          )"
+          existing_tag="$(semver_latest --points-at "$HEAD_SHA")"
           if [ -n "$existing_tag" ]; then
             new_tag="$existing_tag"
             echo "commit ${HEAD_SHA} already tagged: ${new_tag}"

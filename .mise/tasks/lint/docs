@@ -5,6 +5,25 @@ cd "$(dirname "$0")/../../.."
 
 docs="README.md AGENTS.md SECURITY.md DESIGN.md ROADMAP.md CHANGELOG.md llms.txt docs/*.md"
 
+# GitHub's heading slugs of a file, numbered like GitHub's for a repeated heading; fences skipped like the span
+# extractor below: a `# comment` in a code block is no heading
+heading_slugs() {
+    awk '/^[ \t]*```/ { fence = !fence; next } !fence && /^#+ /' "$1" |
+        sed -E 's/^#+ +//' | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9 _-]//g; s/ /-/g' |
+        awk '{
+            slug = $0
+            if (slug in occurrences) {
+                base = slug
+                do {
+                    occurrences[base]++
+                    slug = base "-" occurrences[base]
+                } while (slug in occurrences)
+            }
+            occurrences[slug] = 0
+            print slug
+        }'
+}
+
 broken=0
 # shellcheck disable=SC2086
 for f in $docs; do
@@ -18,25 +37,11 @@ for f in $docs; do
             echo "lint: $f links to a missing file: $link" >&2
             broken=1
         elif [ -n "$anchor" ] && [ -f "$target" ]; then
-            # GitHub's heading slugs decide what an anchor is
-            # fences skipped like the span extractor below: a `# comment` in a code block is no heading
-            # once per target file, in a variable named after it (no associative array: macOS still ships bash 3.2)
+            # GitHub's heading slugs decide what an anchor is, once per target file, in a variable named after it
+            # (no associative array: macOS still ships bash 3.2)
             key=slugs_${target//[^A-Za-z0-9]/_}
             if [ -z "${!key+x}" ]; then
-                printf -v "$key" '%s' "$(awk '/^[ \t]*```/ { fence = !fence; next } !fence && /^#+ /' "$target" | sed -E 's/^#+ +//' | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9 _-]//g; s/ /-/g' | awk '
-                {
-                    slug = $0
-                    if (slug in occurrences) {
-                        base = slug
-                        do {
-                            occurrences[base]++
-                            slug = base "-" occurrences[base]
-                        } while (slug in occurrences)
-                    }
-                    occurrences[slug] = 0
-                    print slug
-                }
-            ')"
+                printf -v "$key" '%s' "$(heading_slugs "$target")"
             fi
             slugs=${!key}
             # a here-string, not a pipe: grep -q exiting early would SIGPIPE the producer under pipefail
@@ -124,16 +129,14 @@ while IFS=$'\t' read -r f line span; do
         read -ra names <<<"$(sed -E 's/[A-Za-z_]+=("[^"]*"|[^ ]*)//g' <<<"$rest")"
         [ ${#names[@]} -gt 0 ] || continue
         while [ ${#names[@]} -gt 1 ] && [[ ${names[0]} == -* ]]; do names=("${names[@]:1}"); done
-        names=("${names[0]}")
+        name=${names[0]}
         case $prog in
-        djd) ok=$djd ;;
-        *) ok="$tasks${djd// / djd:}" ;;
+        djd) known_cmds=$djd ;;
+        *) known_cmds="$tasks${djd// / djd:}" ;;
         esac
-        for name in "${names[@]}"; do
-            case $name in '' | -* | '<'* | '$'* | '['* | *'<'* | *'|'*) continue ;; esac
-            case $allow_cmds in *" $prog:$name "*) continue ;; esac
-            case $ok in *" $name "*) ;; *) fail "$f" "$line" "unknown command: $cmd" ;; esac
-        done
+        case $name in '' | -* | '<'* | '$'* | '['* | *'<'* | *'|'*) continue ;; esac
+        case $allow_cmds in *" $prog:$name "*) continue ;; esac
+        case $known_cmds in *" $name "*) ;; *) fail "$f" "$line" "unknown command: $cmd" ;; esac
     done < <(grep -oE '(^|[^[:alnum:]_.:/-])(mise run|djd) [^&|;]+' <<<"$span" | sed -E 's/^[^a-z]//' || true)
 done <<<"$spans"
 

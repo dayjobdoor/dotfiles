@@ -26,8 +26,8 @@ refuse() {
 # keys-only SSH with no key to log in by, and root login off with root as the only user, are both a lock-out
 [ "$(id -u)" -ne 0 ] || refuse "run the apply as a normal user with sudo: the server module turns root login off"
 has_key=
-for keys in "$HOME/.ssh/authorized_keys" "$HOME/.ssh/authorized_keys2"; do
-    if [ -f "$keys" ] && ssh-keygen -l -f "$keys" >/dev/null 2>&1; then has_key=1; fi
+for keys_file in "$HOME/.ssh/authorized_keys" "$HOME/.ssh/authorized_keys2"; do
+    if [ -f "$keys_file" ] && ssh-keygen -l -f "$keys_file" >/dev/null 2>&1; then has_key=1; fi
 done
 [ -n "$has_key" ] || refuse "$HOME/.ssh/authorized_keys holds no key, and this module turns password logins off. Add your public key first (ssh-copy-id)"
 
