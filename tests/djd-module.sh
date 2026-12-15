@@ -16,7 +16,7 @@
 #   - Every module in `order` has a mise-config/config.<module>.toml, and every such file is in `order`.
 #
 # The task is run as a script with the variables mise's #USAGE parsing would hand it, so mise's own refusal of a
-# word outside the choices is not covered here; a check only compares the #USAGE choices line with `order`.
+# word outside the choices is not covered here; the choices check only compares the #USAGE choices line with `order`.
 # `mise` is a stub on PATH: the real one would touch the machine.
 set -euo pipefail
 

@@ -196,8 +196,8 @@ ok sshd override refused by apply and doctor
 # outside the Docker image, no menu entry passes --no-sandbox: Brave's system entry and every entry the postinstalls
 # write to ~/.local/share/applications. Control: Brave's file is there, or the grep would find nothing in a missing file.
 test -f /usr/share/applications/brave-browser.desktop
-if grep -rq -- --no-sandbox ~/.local/share/applications /usr/share/applications/brave-browser.desktop 2>/dev/null; then
-    echo "a menu entry passes --no-sandbox: $(grep -rl -- --no-sandbox ~/.local/share/applications /usr/share/applications/brave-browser.desktop 2>/dev/null | tr '\n' ' ')" >&2
+if sandboxless=$(grep -rl -- --no-sandbox ~/.local/share/applications /usr/share/applications/brave-browser.desktop 2>/dev/null); then
+    echo "a menu entry passes --no-sandbox: $(tr '\n' ' ' <<<"$sandboxless")" >&2
     exit 1
 fi
 ok menu entries keep their sandbox

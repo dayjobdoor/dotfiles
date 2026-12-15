@@ -26,8 +26,8 @@ export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
 dirs=("${XDG_DATA_HOME:-$HOME/.local/share}" /usr/local/share /usr/share)
 launch=${DJD_APPS_LAUNCH:-}
 if [ "$launch" = 1 ]; then
-    tmp=$(mktemp -d)
-    trap 'rm -rf "$tmp"' EXIT
+    work=$(mktemp -d)
+    trap 'rm -rf "$work"' EXIT
 fi
 
 fail() {
@@ -40,12 +40,12 @@ main_exec() {
     awk '/^\[/ { in_main = ($0 == "[Desktop Entry]") } in_main && sub(/^Exec=/, "") { print; exit }' "$1"
 }
 
-# run_headless APP CMD...: CMD exits 0 within 90s, its stdout lands in $tmp/APP.out
+# run_headless APP CMD...: CMD exits 0 within 90s, its stdout lands in $work/APP.out
 run_headless() {
     local app=$1 rc=0
     shift
-    timeout 90 "$@" >"$tmp/$app.out" 2>"$tmp/$app.err" </dev/null || rc=$?
-    [ "$rc" = 0 ] || fail "$app does not launch (exit $rc, 124 is the 90s timeout): $(tail -n 5 "$tmp/$app.err")"
+    timeout 90 "$@" >"$work/$app.out" 2>"$work/$app.err" </dev/null || rc=$?
+    [ "$rc" = 0 ] || fail "$app does not launch (exit $rc, 124 is the 90s timeout): $(tail -n 5 "$work/$app.err")"
 }
 
 # Runs the effective entry's Exec as written: the image's user-level one carries --no-sandbox. The
@@ -54,21 +54,21 @@ launch_brave() {
     local words
     read -ra words <<<"$(main_exec "$1" | sed -E 's/%[A-Za-z]//g')"
     run_headless brave-browser "${words[@]}" --headless=new --disable-gpu --dump-dom about:blank
-    grep -q '<html' "$tmp/brave-browser.out" || fail "brave-browser --dump-dom printed no <html: $(tail -n 5 "$tmp/brave-browser.err")"
+    grep -q '<html' "$work/brave-browser.out" || fail "brave-browser --dump-dom printed no <html: $(tail -n 5 "$work/brave-browser.err")"
     echo "ok brave-browser launches"
 }
 
 launch_zen() {
-    run_headless zen zen --headless --screenshot "$tmp/zen.png" about:blank
-    [ -s "$tmp/zen.png" ] || fail "zen wrote no screenshot"
-    [ "$(head -c 4 "$tmp/zen.png" | tail -c 3)" = PNG ] || fail "zen's screenshot is not a PNG"
+    run_headless zen zen --headless --screenshot "$work/zen.png" about:blank
+    [ -s "$work/zen.png" ] || fail "zen wrote no screenshot"
+    [ "$(head -c 4 "$work/zen.png" | tail -c 3)" = PNG ] || fail "zen's screenshot is not a PNG"
     echo "ok zen launches"
 }
 
 # windows_of CLASS: ids of the visible windows of WM_CLASS CLASS, one per line (exit 1 from xdotool is "none").
-# Uses launch_window's $session and $app. A missing display or XAUTHORITY lands in $tmp/$app.xdotool.
+# Uses launch_window's $session and $app. A missing display or XAUTHORITY lands in $work/$app.xdotool.
 windows_of() {
-    env "${session[@]}" xdotool search --onlyvisible --class "^${1//./\\.}\$" 2>>"$tmp/$app.xdotool" || true
+    env "${session[@]}" xdotool search --onlyvisible --class "^${1//./\\.}\$" 2>>"$work/$app.xdotool" || true
 }
 
 # launch_window APP CLASS ENTRY: ENTRY's Exec runs with the DISPLAY, XAUTHORITY and D-Bus address of the running
@@ -81,21 +81,21 @@ launch_window() {
     sid=$(pgrep -o -u "$(id -u)" -x xfce4-session) || fail "$app: no xfce4-session to show a window in"
     mapfile -t session < <(tr '\0' '\n' <"/proc/$sid/environ" | grep -E '^(DISPLAY|XAUTHORITY|DBUS_SESSION_BUS_ADDRESS)=' || true)
     grep -q '^DISPLAY=' < <(printf '%s\n' "${session[@]}") || fail "$app: xfce4-session has no DISPLAY"
-    windows_of "$class" >"$tmp/$app.before"
+    windows_of "$class" >"$work/$app.before"
     start=$SECONDS
-    env "${session[@]}" setsid timeout 60 "${words[@]}" >"$tmp/$app.out" 2>"$tmp/$app.err" </dev/null &
+    env "${session[@]}" setsid timeout 60 "${words[@]}" >"$work/$app.out" 2>"$work/$app.err" </dev/null &
     launcher=$!
     for _ in $(seq 30); do
-        win=$(windows_of "$class" | grep -vxFf "$tmp/$app.before" | head -n1 || true)
+        win=$(windows_of "$class" | grep -vxFf "$work/$app.before" | head -n1 || true)
         [ -z "$win" ] || break
         sleep 1
     done
     elapsed=$((SECONDS - start))
-    [ -z "$win" ] || pid=$(env "${session[@]}" xdotool getwindowpid "$win" 2>>"$tmp/$app.xdotool" || true)
+    [ -z "$win" ] || pid=$(env "${session[@]}" xdotool getwindowpid "$win" 2>>"$work/$app.xdotool" || true)
     # zed-editor leaves the launcher's session for its own, so the window's process is signalled too
     kill -TERM -- "-$launcher" ${pid:+"$pid"} 2>/dev/null || true
-    [ -n "$win" ] || fail "$app showed no $class window in ${elapsed}s: $(tail -n 5 "$tmp/$app.err") xdotool: $(tail -n 3 "$tmp/$app.xdotool")"
-    [ -n "$pid" ] || fail "$app's window has no _NET_WM_PID, so the app cannot be stopped: $(tail -n 3 "$tmp/$app.xdotool")"
+    [ -n "$win" ] || fail "$app showed no $class window in ${elapsed}s: $(tail -n 5 "$work/$app.err") xdotool: $(tail -n 3 "$work/$app.xdotool")"
+    [ -n "$pid" ] || fail "$app's window has no _NET_WM_PID, so the app cannot be stopped: $(tail -n 3 "$work/$app.xdotool")"
     for _ in $(seq 20); do
         if ! kill -0 "$pid" 2>/dev/null && ! pgrep -g "$launcher" >/dev/null; then break; fi
         sleep 0.5
