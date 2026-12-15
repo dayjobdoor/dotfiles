@@ -22,9 +22,6 @@
 [blame]
 	coloring = highlightRecent
 
-[color]
-	ui = auto
-
 [color "blame"]
 	highlightRecent = dim white,30 month ago,dim magenta,24 month ago,dim blue,18 month ago,dim cyan,15 month ago,dim green,12 month ago,dim yellow,9 month ago,dim red,6 month ago,bold magenta,3 month ago,bold blue,2 month ago,bold cyan,6 week ago,bold green,4 week ago,bold yellow,2 week ago,bold red
 
@@ -57,7 +54,6 @@
 
 [diff]
 	algorithm = histogram
-	indentHeuristic = true
 	renameLimit = 10000
 	renames = copies
 	statGraphWidth = 8
@@ -67,7 +63,6 @@
 	autocorrect = prompt
 
 [push]
-	default = simple
 	gpgSign = if-asked
 	followTags = true
 	autoSetupRemote = true
@@ -80,17 +75,12 @@
 
 [delta]
 	line-numbers = true
-	side-by-side = false
 
 [init]
 	defaultBranch = main
 
 [pull]
 	rebase = true
-	twohead = ort
-
-[branch]
-	autosetuprebase = always
 
 # a bare `helper =` resets the helpers that the system config set, so gh is the only one asked. The absolute shim
 # path does not depend on the PATH of whatever runs git

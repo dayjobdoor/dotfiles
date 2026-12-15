@@ -1,3 +1,3 @@
-# Language settings file for Wireshark. Wireshark rewrites it when it quits.
+# Language settings file for Wireshark. Wireshark rewrites it, through the link, when its Preferences dialog is saved.
 
 language: ja_JP

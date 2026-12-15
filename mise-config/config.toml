@@ -244,7 +244,7 @@ url = "https://github.com/yuru7/HackGen/releases/download/v{{ version }}/HackGen
 checksum = "sha256:f8abd483d5edfad88a78ed511978f43c83b43c48e364aa29ebe4a68217474428"
 postinstall = '''
 export PATH=/usr/bin:/bin
-d="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/HackGen"
+d="$HOME/.local/share/fonts/HackGen"
 rm -rf "$d"; mkdir -p "$d"
 install -m644 "$MISE_TOOL_INSTALL_PATH"/*.ttf "$d"
 fc-cache -f "$d"

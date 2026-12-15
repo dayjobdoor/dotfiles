@@ -1,5 +1,5 @@
-# Active keys only; the lsd README documents each one.
-classic: false
+# Only the values that differ from lsd's defaults; the lsd README documents each key. The `ls` alias in
+# mise-config/config.toml groups directories first.
 blocks:
   - permission
   - user
@@ -9,28 +9,4 @@ blocks:
   - links
   - git
   - name
-color:
-  when: auto
-  theme: custom
 date: '+%m/%d %y %T'
-dereference: false
-icons:
-  when: auto
-  theme: fancy
-  separator: " "
-indicators: false
-layout: grid
-recursion:
-  enabled: false
-  depth: 3
-size: default
-permission: rwx
-sorting:
-  column: name
-  reverse: false
-  dir-grouping: none
-no-symlink: false
-total-size: false
-hyperlink: never
-symlink-arrow: ⇒
-header: false

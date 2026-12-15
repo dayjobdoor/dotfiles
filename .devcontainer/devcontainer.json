@@ -14,12 +14,10 @@
   },
   "remoteUser": "dayjobdoor",
   "init": true,
-  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
   "customizations": {
     "vscode": {
       "settings": {
         "terminal.integrated.defaultProfile.linux": "zsh",
-        "editor.tabSize": 4,
         "editor.formatOnSave": true,
         "files.autoSave": "afterDelay",
         "files.autoSaveDelay": 3000,

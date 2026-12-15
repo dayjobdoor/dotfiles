@@ -2,8 +2,6 @@
 
 [settings]
 npm.package_manager = "bun"
-# pypi: tools install through uv (below) instead of pipx
-pypi.uvx = true
 # pi and omp are deliberately exempt from the 3-day minimum_release_age in config.toml: they release often and
 # each new release is wanted at once.
 minimum_release_age_excludes = ["pi", "github:can1357/oh-my-pi"]
