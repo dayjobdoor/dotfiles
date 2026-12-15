@@ -246,6 +246,12 @@ run_docs
 [ "$rc" -ne 0 ] || fail "a mise run command that names no task was accepted"
 grep -qF 'unknown command' "$work/err" || fail "an unknown command failed for another reason: $(cat "$work/err")"
 cp "$work/testing.md" "$testing"
+# shellcheck disable=SC2016 # backticks in this fixture are Markdown, not command substitution
+printf 'Run `djd no-such-cmd`.\n' >>"$testing"
+run_docs
+[ "$rc" -ne 0 ] || fail "a djd command that does not exist was accepted"
+grep -qF 'unknown command' "$work/err" || fail "an unknown djd command failed for another reason: $(cat "$work/err")"
+cp "$work/testing.md" "$testing"
 # shellcheck disable=SC2016 # a literal shell line for the fixture file
 printf ': "${DJD_%s:-}"\n' UNDOCUMENTED >mise-config/hooks/lint-fixture
 run_docs
@@ -258,6 +264,19 @@ run_docs
 for msg in 'docs/directory.md does not name tests/lint-fixture.sh' 'no task in .mise/tasks/ runs tests/lint-fixture.sh' 'the default list of .mise/tasks/test/offline misses tests/lint-fixture.sh'; do
     grep -qF -- "$msg" "$work/err" || fail "lint:docs did not say: $msg"
 done
+# named in the layout and a choice of test:offline, but left out of its default list: only that check may fire
+cp docs/directory.md .mise/tasks/test/offline "$work/"
+echo 'tests/lint-fixture.sh' >>docs/directory.md
+sed -i 's/{ choices "/{ choices "lint-fixture" "/' .mise/tasks/test/offline
+run_docs
+[ "$rc" -ne 0 ] || fail "a test left out of the default list of test:offline was accepted"
+grep -qF 'the default list of .mise/tasks/test/offline misses tests/lint-fixture.sh' "$work/err" ||
+    fail "lint:docs did not name the missing default: $(cat "$work/err")"
+if grep -qE 'does not name tests/lint-fixture.sh|no task in .mise/tasks/ runs tests/lint-fixture.sh' "$work/err"; then
+    fail "lint:docs blamed a check that holds: $(cat "$work/err")"
+fi
+cp "$work/directory.md" docs/directory.md
+cp "$work/offline" .mise/tasks/test/offline
 rm tests/lint-fixture.sh
 
 echo "lint: ok"

@@ -97,7 +97,7 @@ unpinned=$(awk '
 listed=$(sed -n '/^\[tasks\.lint\]/,/^\]/s/^ *"\(lint:[a-z]*\)",*$/\1/p' .mise/config.toml | sort)
 present=$(for f in .mise/tasks/lint/*; do echo "lint:${f##*/}"; done | sort)
 [ "$listed" = "$present" ] || {
-    echo "lint: [tasks.lint] in .mise/config.toml lists $(tr '\n' ' ' <<<"$listed")but .mise/tasks/lint/ holds $(tr '\n' ' ' <<<"$present")" >&2
+    echo "lint: [tasks.lint] in .mise/config.toml lists $(paste -sd' ' <<<"$listed"), but .mise/tasks/lint/ holds $(paste -sd' ' <<<"$present")" >&2
     exit 1
 }
 echo "ok config"
