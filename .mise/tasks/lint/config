@@ -18,9 +18,7 @@ for f in .mise/config.toml mise-config/*.toml; do
         exit 1
     fi
 done
-mise tasks validate
-# mise-config as the global config, so the djd tasks and their usage specs are validated too; the repo tasks are
-# loaded as well and checked a second time (mise has no way to select only the global ones)
+# mise-config as the global config: this one run validates the repo tasks and the djd tasks with their usage specs
 MISE_CONFIG_DIR="$PWD/mise-config" mise tasks validate
 # The mise release is pinned in several places that no bot bumps; they must name the same one (install.sh pins
 # none: it reads min_version). A pin whose line stops matching its parser would silently drop out of the
@@ -61,10 +59,12 @@ if ! cmp -s home/.config/pi/agent/AGENTS.md home/.config/omp/profiles/god/agent/
     exit 1
 fi
 # maintenance.md keeps an extension that both agents load on one version; an npm pin is the only form both files
-# spell the same way, and an omp-only or git-pinned plugin has nothing to compare with. pi's names come from any
-# "npm:<name>" string, so a package whose line takes another form is still compared, and then fails.
-pi_names=$(grep -o '"npm:@*[^@"]*' home/.config/pi/agent/settings.json | cut -c6-)
-pi_pins=$(sed -n 's/^ *"npm:\(@*[^@"]*\)@\([^"]*\)",*$/\1 \2/p' home/.config/pi/agent/settings.json)
+# spell the same way, and an omp-only or git-pinned plugin has nothing to compare with.
+# names: every package, a plain "npm:..." string or the "source" of pi's object form; anchored at the line start,
+# because pi writes "npm:..." inside the keys of its runtime state too
+pi_names=$(sed -n 's/^ *{* *\("source": *\)*"npm:\(@*[^@"]*\).*/\2/p' home/.config/pi/agent/settings.json)
+# pins: only name@version, so a name without one fails the comparison below
+pi_pins=$(sed -n 's/^ *{* *\("source": *\)*"npm:\(@*[^@"]*\)@\([^"]*\)".*/\2 \3/p' home/.config/pi/agent/settings.json)
 [ -n "$pi_names" ] || {
     echo "lint: no npm: packages found in home/.config/pi/agent/settings.json" >&2
     exit 1
@@ -82,4 +82,15 @@ while IFS= read -r pin; do
         exit 1
     }
 done <<<"$omp_pins"
+# AGENTS.md pins every zsh plugin to a full commit; without rev, sheldon follows the default branch and nothing fails
+unpinned=$(awk '
+    /^\[/ { if (name != "" && !pinned) print name; name = ""; pinned = 0 }
+    /^\[plugins\./ { name = $0 }
+    name != "" && /^rev = "[0-9a-f]{40}"$/ { pinned = 1 }
+    END { if (name != "" && !pinned) print name }
+' home/.config/sheldon/plugins.toml)
+[ -z "$unpinned" ] || {
+    echo "lint: home/.config/sheldon/plugins.toml has plugins without a full commit rev: $unpinned" >&2
+    exit 1
+}
 echo "ok config"

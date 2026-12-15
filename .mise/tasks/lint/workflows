@@ -13,11 +13,12 @@ for stray in .github/workflows/*.yml; do
 done
 jactionlint .github/workflows/*.yaml .github/dependabot.yml
 # The job token can publish over the image that agent sandboxes pull; installers only need a scope-less API token.
+tokens=$(grep -F 'github_token=' .github/workflows/push.yaml || true)
 # shellcheck disable=SC2016 # this is the literal workflow expression, not a shell expansion
-grep -qF 'github_token=${{ secrets.DJD_GITHUB_TOKEN }}' .github/workflows/push.yaml || {
+if [ -z "$tokens" ] || grep -vqF 'github_token=${{ secrets.DJD_GITHUB_TOKEN }}' <<<"$tokens"; then
     echo "lint: release tools must use the scope-less DJD_GITHUB_TOKEN, not the job's packages:write token" >&2
     exit 1
-}
+fi
 # act stops at an interactive image prompt for any runner label .actrc does not map. Read runs-on values and matrix
 # runner arrays only; a command or comment that prints a label does not select a runner.
 while IFS= read -r label; do

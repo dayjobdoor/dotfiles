@@ -152,13 +152,10 @@ for f in $docs; do
     done < <(grep -noE 'DJD_[A-Z][A-Z0-9_]*' "$f" || true)
 done
 
-# the other way round: a variable in code that no doc names. DJD_BAD, DJD_CHECK and DJD_CHECK2 are secret names that `mise run test`
-# makes up.
-allow_vars=" DJD_BAD DJD_CHECK DJD_CHECK2 "
+# the other way round: a variable in code that no doc names
 # shellcheck disable=SC2086
 documented=$(grep -hoE 'DJD_[A-Z][A-Z0-9_]*' $docs | sort -u)
 while IFS= read -r var; do
-    case $allow_vars in *" $var "*) continue ;; esac
     grep -qxF -- "$var" <<<"$documented" || {
         echo "lint: variable in code but in no doc: $var" >&2
         broken=1

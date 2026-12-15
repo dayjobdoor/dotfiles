@@ -6,12 +6,17 @@
 #   - lint:secrets uses Git mode whenever .git exists, so a Git error cannot silently reduce the scan to files;
 #     a history-free copy still uses directory mode.
 #   - lint:config reads mise pins from action steps, not text printed by a run block, and refuses an action pin
-#     that differs from min_version.
-#   - lint:workflows rejects a privileged release-installer token, reads runner labels only from runner settings,
-#     and rejects a missing credential ignore pattern or a later negation that re-includes a secret.
+#     that differs from min_version. It accepts an omp plugin that pi does not load, and refuses an omp plugin whose
+#     version differs from pi's, also when pi's entry has another form than name@version (no version, or the
+#     object form), accepts an object-form entry with the same version, and refuses a pi settings.json with no
+#     npm: package.
+#   - lint:workflows rejects a privileged release-installer token, also on a second release step, reads runner
+#     labels only from runner settings and not from a comment after one, and rejects a missing credential ignore
+#     pattern or a later negation that re-includes a secret.
 #   - lint:shell propagates a file-enumeration error instead of checking a partial list and succeeding.
-#   - lint:docs handles duplicate heading anchors, does not treat every http-prefixed path as a URL, and checks
-#     path-like spans whose first directory is not in the checkout.
+#   - lint:docs handles duplicate heading anchors, does not treat every http-prefixed path as a URL, checks
+#     path-like spans whose first directory is not in the checkout, and refuses a DJD_ variable that only the docs
+#     name, one that only the code names, and a test script that no doc names and no task runs.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -84,6 +89,35 @@ sed -i 's/"context-mode": "[^"]*"/"context-mode": "0.0.1"/' "$omp"
 run_config
 [ "$rc" -ne 0 ] || fail "an omp plugin pinned to another version than pi's was accepted"
 cp "$work/package.json" "$omp"
+settings=home/.config/pi/agent/settings.json
+cp "$settings" "$work/settings.json"
+sed -i 's/"npm:context-mode@[^"]*"/"npm:context-mode"/' "$settings"
+run_config
+[ "$rc" -ne 0 ] || fail "a pi package that the pin parser skips was left out of the comparison"
+cp "$work/settings.json" "$settings"
+sed -i 's/"npm:context-mode@[^"]*"/{ "source": "npm:context-mode@0.0.1", "skills": [] }/' "$settings"
+run_config
+[ "$rc" -ne 0 ] || fail "a pi package in the object form was left out of the comparison"
+cp "$work/settings.json" "$settings"
+sed -i 's/"npm:context-mode@\([^"]*\)"/{ "source": "npm:context-mode@\1", "skills": [] }/' "$settings"
+run_config
+[ "$rc" = 0 ] || fail "an object-form pi package with the same version was refused: $(cat "$work/err")"
+cp "$work/settings.json" "$settings"
+sed -i 's/^\( *\)"npm:/\1"git:/' "$settings"
+run_config
+[ "$rc" -ne 0 ] || fail "a pi settings.json without npm: packages was accepted"
+grep -q 'no npm: packages' "$work/err" || fail "a pi settings.json without npm: packages failed for another reason: $(cat "$work/err")"
+cp "$work/settings.json" "$settings"
+plugins=home/.config/sheldon/plugins.toml
+cp "$plugins" "$work/plugins.toml"
+sed -i '0,/^rev = /{/^rev = /d}' "$plugins"
+run_config
+[ "$rc" -ne 0 ] || fail "a zsh plugin without a rev was accepted"
+cp "$work/plugins.toml" "$plugins"
+sed -i '0,/^rev = "\([0-9a-f]\{12\}\)[0-9a-f]*"/s//rev = "\1"/' "$plugins"
+run_config
+[ "$rc" -ne 0 ] || fail "a zsh plugin pinned to a short commit was accepted"
+cp "$work/plugins.toml" "$plugins"
 
 mkdir "$work/workflow-bin"
 for tool in jactionlint hadolint shellcheck; do
@@ -110,6 +144,10 @@ sed -i 's/runs-on: ubuntu-26\.04/runs-on: ubuntu-24.04/' "$ci"
 run_workflows
 [ "$rc" -ne 0 ] || fail "an unmapped runs-on label was accepted"
 cp "$work/ci.yaml" "$ci"
+sed -i '0,/runs-on: ubuntu-26\.04$/s//runs-on: ubuntu-26.04 # not ubuntu-24.04/' "$ci"
+run_workflows
+[ "$rc" = 0 ] || fail "a label in a comment after runs-on was read as a runner: $(cat "$work/err")"
+cp "$work/ci.yaml" "$ci"
 sed -i 's/runner: \[ubuntu-26\.04,/runner: [ubuntu-24.04,/' "$ci"
 run_workflows
 [ "$rc" -ne 0 ] || fail "an unmapped matrix runner label was accepted"
@@ -119,6 +157,10 @@ cp "$push" "$work/push.yaml"
 sed -i 's/secrets\.DJD_GITHUB_TOKEN/secrets.GITHUB_TOKEN/g' "$push"
 run_workflows
 [ "$rc" -ne 0 ] || fail "the release installer accepted the job's packages:write token"
+cp "$work/push.yaml" "$push"
+sed -i '/github_token=.*secrets\.DJD_GITHUB_TOKEN/{p;s/DJD_GITHUB_TOKEN/GITHUB_TOKEN/}' "$push"
+run_workflows
+[ "$rc" -ne 0 ] || fail "a second release step with the job's packages:write token was accepted"
 cp "$work/push.yaml" "$push"
 grep -vxF '**/auth.json' "$work/dockerignore" >"$ignore"
 run_workflows
@@ -169,5 +211,19 @@ printf 'A missing repository path: `definitely-missing/file`.\n' >>"$testing"
 run_docs
 [ "$rc" -ne 0 ] || fail "a path with an unknown top-level directory was ignored"
 cp "$work/testing.md" "$testing"
+# the variable names are assembled at run time, so this file does not name them in code
+printf 'DJD_%s\n' NOT_IN_CODE >>"$testing"
+run_docs
+[ "$rc" -ne 0 ] || fail "a DJD_ variable that only the docs name was accepted"
+cp "$work/testing.md" "$testing"
+# shellcheck disable=SC2016 # a literal shell line for the fixture file
+printf ': "${DJD_%s:-}"\n' UNDOCUMENTED >mise-config/hooks/lint-fixture
+run_docs
+[ "$rc" -ne 0 ] || fail "a DJD_ variable that no doc names was accepted"
+rm mise-config/hooks/lint-fixture
+touch tests/lint-fixture.sh
+run_docs
+[ "$rc" -ne 0 ] || fail "a test script that no doc names and no task runs was accepted"
+rm tests/lint-fixture.sh
 
 echo "lint: ok"
