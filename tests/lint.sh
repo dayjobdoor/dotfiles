@@ -9,14 +9,18 @@
 #     that differs from min_version. It accepts an omp plugin that pi does not load, and refuses an omp plugin whose
 #     version differs from pi's, also when pi's entry has another form than name@version (no version, or the
 #     object form), accepts an object-form entry with the same version, and refuses a pi settings.json with no
-#     npm: package and a sheldon plugin without a full 40-character commit rev.
-#   - lint:workflows rejects a privileged release-installer token, also on a second release step, reads runner
-#     labels only from runner settings and not from a comment after one, and rejects a missing credential ignore
-#     pattern or a later negation that re-includes a secret.
+#     npm: package. It refuses a sheldon plugin, the first or the last, without a full 40-character commit rev,
+#     a mise-action pin in another form (quoted), which would drop out of the comparison, and a file in
+#     .mise/tasks/lint/ that [tasks.lint] does not list.
+#   - lint:workflows rejects a privileged release-installer token, also on a second release step, and a push.yaml
+#     with no installer token, reads runner labels only from runner settings and not from a comment after one,
+#     rejects a workflow named *.yml, and rejects a missing credential ignore pattern or a later negation that
+#     re-includes a secret.
 #   - lint:shell propagates a file-enumeration error instead of checking a partial list and succeeding.
 #   - lint:docs handles duplicate heading anchors, does not treat every http-prefixed path as a URL, checks
 #     path-like spans whose first directory is not in the checkout, and refuses a DJD_ variable that only the docs
-#     name, one that only the code names, and a test script that no doc names and no task runs.
+#     name, one that only the code names, a `mise run` or `djd` command that does not exist, and a test script
+#     that no doc names, no task runs and the default list of test:offline misses, each reported on its own.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -79,6 +83,10 @@ sed -i '0,/^\( *\)version: [0-9].*/s//\1version: 2000.1.1/' "$docs_wf"
 run_config
 [ "$rc" -ne 0 ] || fail "a mise-action pin that differs from min_version was accepted"
 cp "$work/docs.yaml" "$docs_wf"
+sed -i '0,/^\( *\)version: \([0-9].*\)/s//\1version: "\2"/' "$docs_wf"
+run_config
+[ "$rc" -ne 0 ] || fail "a quoted mise-action pin dropped out of the comparison"
+cp "$work/docs.yaml" "$docs_wf"
 omp=home/.config/omp/profiles/god/plugins/package.json
 cp "$omp" "$work/package.json"
 sed -i 's/"dependencies": {/"dependencies": {\n    "omp-only-plugin": "1.0.0",/' "$omp"
@@ -118,6 +126,14 @@ sed -i '0,/^rev = "\([0-9a-f]\{12\}\)[0-9a-f]*"/s//rev = "\1"/' "$plugins"
 run_config
 [ "$rc" -ne 0 ] || fail "a zsh plugin pinned to a short commit was accepted"
 cp "$work/plugins.toml" "$plugins"
+sed -i "$(grep -n '^rev = ' "$plugins" | tail -n1 | cut -d: -f1)d" "$plugins"
+run_config
+[ "$rc" -ne 0 ] || fail "the last zsh plugin without a rev was accepted"
+cp "$work/plugins.toml" "$plugins"
+touch .mise/tasks/lint/extra
+run_config
+[ "$rc" -ne 0 ] || fail "a lint task that [tasks.lint] does not list was accepted"
+rm .mise/tasks/lint/extra
 
 mkdir "$work/workflow-bin"
 for tool in jactionlint hadolint shellcheck; do
@@ -162,6 +178,14 @@ sed -i '/github_token=.*secrets\.DJD_GITHUB_TOKEN/{p;s/DJD_GITHUB_TOKEN/GITHUB_T
 run_workflows
 [ "$rc" -ne 0 ] || fail "a second release step with the job's packages:write token was accepted"
 cp "$work/push.yaml" "$push"
+sed -i '/github_token=/d' "$push"
+run_workflows
+[ "$rc" -ne 0 ] || fail "a push.yaml without an installer token was accepted"
+cp "$work/push.yaml" "$push"
+touch .github/workflows/stray.yml
+run_workflows
+[ "$rc" -ne 0 ] || fail "a workflow named *.yml was accepted"
+rm .github/workflows/stray.yml
 grep -vxF '**/auth.json' "$work/dockerignore" >"$ignore"
 run_workflows
 [ "$rc" -ne 0 ] || fail "removing the auth.json ignore pattern was accepted"
@@ -215,6 +239,12 @@ cp "$work/testing.md" "$testing"
 printf 'DJD_%s\n' NOT_IN_CODE >>"$testing"
 run_docs
 [ "$rc" -ne 0 ] || fail "a DJD_ variable that only the docs name was accepted"
+cp "$work/testing.md" "$testing"
+# shellcheck disable=SC2016 # backticks in this fixture are Markdown, not command substitution
+printf 'Run `mise run no-such-task`.\n' >>"$testing"
+run_docs
+[ "$rc" -ne 0 ] || fail "a mise run command that names no task was accepted"
+grep -qF 'unknown command' "$work/err" || fail "an unknown command failed for another reason: $(cat "$work/err")"
 cp "$work/testing.md" "$testing"
 # shellcheck disable=SC2016 # a literal shell line for the fixture file
 printf ': "${DJD_%s:-}"\n' UNDOCUMENTED >mise-config/hooks/lint-fixture
