@@ -6,10 +6,10 @@ set -Eeuo pipefail
 # GitHub lists ::error:: lines as annotations, which `gh run view` shows without the log
 # shellcheck disable=SC2329 # invoked by the ERR trap
 on_err() {
-    echo "FAIL line $1: $2" >&2
-    [ -z "${GITHUB_ACTIONS:-}" ] || printf '::error::test:desktop line %s: %.300s\n' "$1" "${2//$'\n'/ }"
+    echo "FAIL line $2 (exit $1): $3" >&2
+    [ -z "${GITHUB_ACTIONS:-}" ] || printf '::error::test:desktop line %s (exit %s): %.300s\n' "$2" "$1" "${3//$'\n'/ }"
 }
-trap 'on_err "$LINENO" "$BASH_COMMAND"' ERR
+trap 'on_err "$?" "$LINENO" "$BASH_COMMAND"' ERR
 
 image=${usage_image:-${1:-djd:latest}}
 net="djd-rdp-$$"

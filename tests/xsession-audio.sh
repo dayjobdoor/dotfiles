@@ -273,7 +273,11 @@ cleanup
 echo "== a server that already answers gets nothing started and is left running"
 setup
 : >"$state/up"
-sleep 600 &
+# its process name is pipewire, so a session that killed servers by name would kill this one too (a copy of sleep
+# would not do: the coreutils of 26.04 is one multicall binary that dispatches on its name)
+printf '#!/bin/sh\nwhile :; do sleep 1; done\n' >"$state/pipewire"
+chmod +x "$state/pipewire"
+"$state/pipewire" &
 server=$!
 echo "$server" >>"$state/pids"
 login 0

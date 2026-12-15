@@ -5,7 +5,7 @@
 # Contract
 #   - security_layer=tls is enforced in [Globals], not satisfied by a matching line in another section.
 #   - AllowRootLogin=false is enforced in [Security], not satisfied by a matching line in another section.
-#   - Doctor rejects both decoys before the repair and accepts the repaired files afterwards.
+#   - Doctor rejects the decoys above and below the real sections before the repair and accepts the repaired files afterwards.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -19,10 +19,13 @@ trap 'rm -rf "$work"' EXIT
 printf '#!/bin/sh\nexit 1\n' >"$work/dpkg"
 chmod +x "$work/dpkg"
 
-sudo sed -i '0,/^security_layer=/s//security_layer=negotiate/' /etc/xrdp/xrdp.ini
-sudo sed -i '0,/^AllowRootLogin=/s//AllowRootLogin=true/' /etc/xrdp/sesman.ini
+sudo sed -i 's/^security_layer=.*/security_layer=negotiate/' /etc/xrdp/xrdp.ini
+sudo sed -i 's/^AllowRootLogin=.*/AllowRootLogin=true/' /etc/xrdp/sesman.ini
 printf '\n[decoy]\nsecurity_layer=tls\n' | sudo tee -a /etc/xrdp/xrdp.ini >/dev/null
 printf '\n[decoy]\nAllowRootLogin=false\n' | sudo tee -a /etc/xrdp/sesman.ini >/dev/null
+# a decoy above [Globals] and [Security] too: a reader that ignores sections and takes the first match must fail
+sudo sed -i '1i [decoy0]\nsecurity_layer=tls' /etc/xrdp/xrdp.ini
+sudo sed -i '1i [decoy0]\nAllowRootLogin=false' /etc/xrdp/sesman.ini
 
 rc=0
 out=$(cd "$HOME" && bash "$repo/mise-config/tasks/djd/doctor" 2>&1) || rc=$?

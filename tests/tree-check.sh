@@ -6,11 +6,11 @@
 #   - Tracked and untracked-but-unignored files are in the archive, a dangling symlink and a name with a space
 #     included.
 #   - Files that the repository's own .gitignore lists (age.txt, .env files, *.local.toml, .secrets, credential
-#     files) are not, while they are untracked: they must never reach a container, a VM or act. A file that was
-#     force-added is tracked, and tree.sh sends it; gitleaks is what stops that one.
+#     files) are not, while they are untracked: they must never reach a container, a VM or act. (A force-added file
+#     is tracked and tree.sh sends it; gitleaks is what stops that one, and this test does not cover it.)
 #   - The result does not depend on the machine's git: a global excludesfile named in the git config, or the
 #     default ~/.config/git/ignore, hides nothing and adds nothing. Both are planted here and tree.sh must ignore
-#     them, so deleting a rule from the repository's .gitignore makes this test fail.
+#     them, so deleting one of the secret rules above from the repository's .gitignore makes this test fail.
 #   - A tracked file that was deleted from the worktree is skipped instead of making tar fail.
 #   - A nested git repository, whether untracked or staged as a submodule entry, is left out whole: git lists it as one
 #     directory, and tar would read its ignored files (.env, age.txt) and its .git without the outer .gitignore.

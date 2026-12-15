@@ -9,10 +9,10 @@ fi
 # set -e alone fails silently; name the check that stopped the run. GitHub lists ::error:: lines as annotations,
 # which `gh run view` shows without the log.
 on_err() {
-    echo "FAIL line $1: $2" >&2
-    [ -z "${GITHUB_ACTIONS:-}" ] || printf '::error::vm-checks line %s: %.300s\n' "$1" "${2//$'\n'/ }"
+    echo "FAIL line $2 (exit $1): $3" >&2
+    [ -z "${GITHUB_ACTIONS:-}" ] || printf '::error::vm-checks line %s (exit %s): %.300s\n' "$2" "$1" "${3//$'\n'/ }"
 }
-trap 'on_err "$LINENO" "$BASH_COMMAND"' ERR
+trap 'on_err "$?" "$LINENO" "$BASH_COMMAND"' ERR
 export PATH="$HOME/.local/bin:$PATH"
 # mise parses English ufw output (see home/.local/bin/djd)
 export LC_ALL=C.UTF-8
@@ -119,7 +119,8 @@ for unit in ssh.socket avahi-daemon xrdp docker; do
     }
 done
 ok services
-grep -qw docker <<<"$(id -nG "$USER")"
+in_group() { [[ " $(id -nG "$(id -un)") " == *" $1 "* ]]; }
+in_group docker
 ok docker group
 # the system locale stays English (pam_env reads /etc/default/locale, which 26.04 links to /etc/locale.conf); the
 # desktop session sets ja_JP.UTF-8 in ~/.xsession, and that locale has to exist
@@ -203,8 +204,8 @@ ok brave keeps its sandbox
 
 # desktop-final puts the user in the groups that Wireshark captures through and fusuma reads input through. The Electron
 # profile (Obsidian, Ferdium) is loaded where AppArmor runs, and only that is checked: a kernel without it has nothing to load.
-grep -qw "$(id -un)" <<<"$(getent group wireshark)"
-grep -qw "$(id -un)" <<<"$(getent group input)"
+in_group wireshark
+in_group input
 if [ -d /sys/kernel/security/apparmor ]; then
     sudo grep -q '^djd-obsidian ' /sys/kernel/security/apparmor/profiles
     sudo grep -q '^djd-ferdium ' /sys/kernel/security/apparmor/profiles
