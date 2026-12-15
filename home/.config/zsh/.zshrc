@@ -10,25 +10,18 @@ export ZLE_REMOVE_SUFFIX_CHARS=$''
 
 setopt share_history
 setopt hist_verify
-setopt hist_expand
 setopt hist_ignore_space
 setopt hist_ignore_all_dups
-setopt auto_param_keys
 setopt auto_cd
 setopt auto_pushd
-setopt auto_param_slash
 setopt no_beep
 setopt no_flow_control
 setopt no_nomatch # an unmatched glob stays literal (curl URLs with ? or [])
 setopt correct
 setopt mark_dirs
-setopt list_types
 setopt print_eight_bit
 setopt pushd_ignore_dups
-setopt prompt_subst
 setopt extended_glob
-
-autoload -Uz colors && colors
 
 [[ -d $XDG_CACHE_HOME/zsh ]] || mkdir -p $XDG_CACHE_HOME/zsh # a fork at every start otherwise
 zstyle ':completion:*' cache-path "$XDG_CACHE_HOME/zsh/zcompcache"

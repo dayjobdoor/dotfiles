@@ -18,7 +18,7 @@ BUN_INSTALL_CACHE_DIR = "{{xdg_cache_home}}/bun"
 PI_CODING_AGENT_DIR = "{{xdg_config_home}}/pi/agent"
 PI_CONFIG_DIR = ".config/omp"
 OMP_PROFILE = "god"
-PI_NATIVES_DIR = "{{xdg_config_home}}/omp/profiles/god/natives"
+PI_NATIVES_DIR = "{{xdg_config_home}}/omp/profiles/{{env.OMP_PROFILE}}/natives"
 # read by skills and bun
 DO_NOT_TRACK = "1"
 

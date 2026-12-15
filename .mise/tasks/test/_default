@@ -297,7 +297,7 @@ docker run --rm "$image" zsh -lc "$doctor_lib"'
 '
 ok doctor checks the mise config link
 
-# the sheldon lock: missing, older than the config, or naming a directory that is gone
+# the sheldon lock: missing, unreadable, older than the config, or naming a directory that is gone
 docker run --rm "$image" zsh -lc "$doctor_lib"'
     lock=~/.local/share/sheldon/plugins.lock
     config=~/.config/sheldon/plugins.toml
