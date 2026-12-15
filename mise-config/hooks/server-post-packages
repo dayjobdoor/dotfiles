@@ -35,6 +35,6 @@ fi
 ports=$(awk '$1 == "port" { print $2 }' <<<"$effective")
 [ -n "$ports" ] || refuse "sshd -T reported no listening port"
 other_port=$(grep -v '^22$' <<<"$ports" || true)
-[ -z "$other_port" ] || refuse "sshd listens on a port other than 22 ($other_port), but the firewall rule opens 22 only; change the ssh rule in config.server.toml first"
+[ -z "$other_port" ] || refuse "sshd listens on a port other than 22 ($other_port), but the firewall rule opens 22 only; serve ssh on 22"
 
 grant_docker
