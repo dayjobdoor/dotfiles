@@ -157,14 +157,13 @@ done
 allow_vars=" DJD_BAD DJD_CHECK DJD_CHECK2 "
 # shellcheck disable=SC2086
 documented=$(grep -hoE 'DJD_[A-Z][A-Z0-9_]*' $docs | sort -u)
-# shellcheck disable=SC2086
 while IFS= read -r var; do
     case $allow_vars in *" $var "*) continue ;; esac
     grep -qxF -- "$var" <<<"$documented" || {
         echo "lint: variable in code but in no doc: $var" >&2
         broken=1
     }
-done < <(grep -rhoE --exclude=docs 'DJD_[A-Z][A-Z0-9_]*' $code | sort -u)
+done <<<"$code_vars"
 
 # 4. test scripts: each is listed in directory.md and run by a task. A task names a test by its path, or test:offline
 # names it both in its choices and in the default list that `mise run test` runs.
