@@ -1,4 +1,4 @@
-# Global excludes (core.excludesfile in ~/.config/git/config): they apply to every repository, and a name
+# Global excludes (git's default core.excludesFile, $XDG_CONFIG_HOME/git/ignore): they apply to every repository, and a name
 # without a leading slash matches at any depth.
 # See https://git-scm.com/docs/gitignore and https://github.com/github/gitignore/tree/master/Global
 

@@ -1,4 +1,5 @@
 #!/bin/sh
+# djd <cmd> [args]: runs the djd:<cmd> task of mise from $HOME; plain djd lists them.
 set -eu
 # a shell started before install.sh lacks ~/.local/bin, where mise lives
 export PATH="$HOME/.local/bin:$PATH"

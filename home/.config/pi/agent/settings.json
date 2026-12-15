@@ -21,9 +21,6 @@
     "npm:@dietrichgebert/ponytail@5.3.3",
     "git:github.com/michael-denyer/pstack-claude@7e89063099c5e0c9e7ec7e8f2e0ea8de7d7d189d"
   ],
-  "skills": [
-    "~/.agents/skills"
-  ],
   "steeringMode": "all",
   "followUpMode": "all",
   "lastChangelogVersion": "1.5.0",

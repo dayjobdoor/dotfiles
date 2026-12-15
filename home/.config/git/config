@@ -40,7 +40,6 @@
 	lineNumber = green
 
 [core]
-	excludesfile = ~/.config/git/ignore
 	pager = delta
 	# show non-ASCII (Japanese) paths unescaped
 	quotepath = false

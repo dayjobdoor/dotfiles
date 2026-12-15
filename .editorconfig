@@ -8,7 +8,7 @@ indent_size = 2
 insert_final_newline = true
 trim_trailing_whitespace = true
 
-[*.{py,pyi,php,java,rs,go,sh}]
+[*.sh]
 indent_size = 4
 
 # Shell scripts and zsh startup files without an extension (*.sh is covered above). This section is for editors: `mise run lint` only
@@ -17,9 +17,6 @@ indent_size = 4
 indent_size = 4
 
 [{.env,.env.*}]
-indent_style = tab
-
-[*.{wat,wast,wasm}]
 indent_style = tab
 
 [*ignore]

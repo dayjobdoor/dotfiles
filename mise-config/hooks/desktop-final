@@ -32,7 +32,8 @@ if command -v apparmor_parser >/dev/null && sudo test -w /sys/kernel/security/ap
 fi
 
 # Refuse the weak xrdp settings: "negotiate" lets a client fall back to the RDP security layer, and sesman allows
-# root logins. Every run reasserts them. The daemon that the xrdp package started keeps the settings it read, so a
+# root logins. Every run checks security_layer=tls and AllowRootLogin=false and rewrites a line that differs. The
+# daemon that the xrdp package started keeps the settings it read, so a
 # running one is restarted once per change (the stamp), unless an RDP session is open: a restart would end the
 # session an apply may be running over, and the next apply tries again.
 changed=

@@ -29,5 +29,5 @@ threshold: # how far a gesture goes before it counts
   pinch: 0.5 # 50% of the default distance
 
 interval: # the pause between two gestures
-  swipe: 0.2 # seconds
-  pinch: 0.2 # seconds
+  swipe: 0.2 # 20% of the default pause (0.3 s after a one-shot gesture, 0.1 s between repeats)
+  pinch: 0.2

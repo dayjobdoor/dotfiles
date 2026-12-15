@@ -59,7 +59,6 @@ $shell\
 [palettes.color]
 # Kanagawa Dragon
 gray = '#a6a69c'
-white = '#c5c9c5'   # dragonWhite
 navy = '#8ba4b0'
 dark = '#8992a7'
 dd = '#181616'

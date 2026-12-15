@@ -10,7 +10,7 @@ if [ -z "${DJD_DIR:-}" ] && [ -r "$HOME/.profile" ]; then
 fi
 
 HISTFILE="$XDG_STATE_HOME/bash/history"
-mkdir -p "${HISTFILE%/*}"
+[ -d "${HISTFILE%/*}" ] || mkdir -p "${HISTFILE%/*}" # a fork at every start otherwise
 HISTSIZE=100000
 HISTFILESIZE=100000
 HISTCONTROL=ignorespace

@@ -1,7 +1,7 @@
 # Module full: the whole personal toolbox. Requires agent (npm: tools use bun).
 
 [settings]
-# the Rust toolchains and cargo's home live under XDG data, not ~/.cargo and ~/.rustup
+# the Rust toolchains and cargo's home live under ~/.local/share (fixed, not XDG_DATA_HOME), not ~/.cargo and ~/.rustup
 rust.cargo_home = "~/.local/share/cargo"
 rust.rustup_home = "~/.local/share/rustup"
 
@@ -58,7 +58,7 @@ deno = "latest"
 pnpm = "latest"
 
 # AI / agent / DX
-wacli = "latest" # whats up
+wacli = "latest" # WhatsApp CLI
 # codex = "latest"
 # opencode = "latest"      # anomalyco/opencode (TypeScript)
 # gemini = "latest"

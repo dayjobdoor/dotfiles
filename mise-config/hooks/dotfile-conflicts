@@ -5,7 +5,7 @@
 set -euo pipefail
 root="$HOME/.dotfiles/${1:?dotfile group}"
 # ~/.dotfiles may itself be a link to a checkout elsewhere
-real_root=$(realpath "$HOME/.dotfiles")
+checkout=$(realpath "$HOME/.dotfiles")
 
 # a pipe, not `< <(find ...)`: with pipefail a failing find fails the hook instead of passing for an empty tree
 find "$root" -type f -print0 | while IFS= read -r -d '' src; do
@@ -16,7 +16,7 @@ find "$root" -type f -print0 | while IFS= read -r -d '' src; do
     fi
     # a directory above the target may be a link into this checkout (a hand-made ~/.config/git -> ~/.dotfiles/...):
     # then the target is the repo's own file, and moving it aside would rename a tracked file
-    case $(realpath "$target") in "$real_root"/*) continue ;; esac
+    case $(realpath "$target") in "$checkout"/*) continue ;; esac
     if [ -f "/etc/skel/$rel" ] && cmp -s "/etc/skel/$rel" "$target"; then
         rm "$target"
     else
