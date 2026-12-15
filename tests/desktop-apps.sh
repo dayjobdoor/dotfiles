@@ -3,7 +3,8 @@
 # (tests/vm-checks.sh): the command runs and the XFCE menu entry points at something executable. The extra apps
 # (Wireshark, Obsidian, Vicinae, Ferdium) have to be on PATH with a menu entry that points at something executable,
 # and those with a version argument (Wireshark, Vicinae) must answer it; fusuma, a gem that has no menu entry, has to
-# be on PATH. Electron programs print no version without a display, so they are not run. The AppArmor profile of Obsidian and Ferdium must attach to the installed binary.
+# be on PATH. Electron programs print no version without a display, so they are not run. The AppArmor profile of
+# Obsidian and Ferdium must attach to the installed binary.
 # DJD_APPS_LAUNCH=1 (the image test only, which runs it after the RDP login) also starts brave-browser and zen headless,
 # and ghostty and zed inside the running XFCE session, where each must put a window on screen.
 set -euo pipefail
@@ -145,9 +146,9 @@ done <<<"$apps"
 [ "$checked" = "$(grep -c . <<<"$apps")" ] || fail "checked $checked apps, the list has $(grep -c . <<<"$apps")"
 
 extra_checked=0
-while IFS='|' read -r cmd id version; do
+while IFS='|' read -r cmd id version_arg; do
     command -v "$cmd" >/dev/null || fail "$cmd is not on PATH"
-    if [ -n "$version" ] && ! "$cmd" "$version" >/dev/null 2>&1 </dev/null; then fail "$cmd $version failed"; fi
+    if [ -n "$version_arg" ] && ! "$cmd" "$version_arg" >/dev/null 2>&1 </dev/null; then fail "$cmd $version_arg failed"; fi
     if [ -n "$id" ]; then check_entry "$cmd" "$id"; fi
     echo "ok $cmd"
     extra_checked=$((extra_checked + 1))
