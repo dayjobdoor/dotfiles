@@ -193,14 +193,14 @@ doctor=$(djd doctor 2>&1) || {
 }
 ok sshd override refused by apply and doctor
 
-# the desktop never adds --no-sandbox to Brave (only the Docker image does). Control: the file the grep would
-# read is there, or the grep below would find nothing in a missing file.
+# outside the Docker image, no menu entry passes --no-sandbox: Brave's system entry and every entry the postinstalls
+# write to ~/.local/share/applications. Control: Brave's file is there, or the grep would find nothing in a missing file.
 test -f /usr/share/applications/brave-browser.desktop
 if grep -rq -- --no-sandbox ~/.local/share/applications /usr/share/applications/brave-browser.desktop 2>/dev/null; then
-    echo "Brave is launched with --no-sandbox" >&2
+    echo "a menu entry passes --no-sandbox: $(grep -rl -- --no-sandbox ~/.local/share/applications /usr/share/applications/brave-browser.desktop 2>/dev/null | tr '\n' ' ')" >&2
     exit 1
 fi
-ok brave keeps its sandbox
+ok menu entries keep their sandbox
 
 # desktop-final puts the user in the groups that Wireshark captures through and fusuma reads input through. The Electron
 # profile (Obsidian, Ferdium) is loaded where AppArmor runs, and only that is checked: a kernel without it has nothing to load.

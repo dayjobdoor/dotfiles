@@ -222,13 +222,13 @@ choices=$(sed -n 's/^#USAGE   choices //p' "$task" | tr -d '"')
 canon=$(sed -n 's/^order=(\(.*\))$/\1/p' "$task")
 [ -n "$choices" ] && [ "$choices" = "$canon" ] || fail "usage choices '$choices' differ from order '$canon'"
 # mise ignores a MISE_ENV name that has no config file, so each module needs its file and each file its module
-files=
-for f in "$here"/../mise-config/config.*.toml; do
-    case $f in *.local.toml) continue ;; esac
-    f=${f##*/config.}
-    files+="${f%.toml}"$'\n'
+file_modules=
+for path in "$here"/../mise-config/config.*.toml; do
+    case $path in *.local.toml) continue ;; esac
+    name=${path##*/config.}
+    file_modules+="${name%.toml}"$'\n'
 done
-[ "$(sort <<<"$files" | grep .)" = "$(tr ' ' '\n' <<<"$canon" | sort)" ] ||
-    fail "order '$canon' and the config.<module>.toml files differ: $(tr '\n' ' ' <<<"$files")"
+[ "$(sort <<<"$file_modules" | grep .)" = "$(tr ' ' '\n' <<<"$canon" | sort)" ] ||
+    fail "order '$canon' and the config.<module>.toml files differ: $(tr '\n' ' ' <<<"$file_modules")"
 
 echo "djd-module: ok"

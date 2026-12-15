@@ -27,8 +27,8 @@ ok offline tests
 # `docker run IMAGE djd doctor` is the green path. The red paths run in a zsh -lc script, so every check goes
 # through doctor_says: zsh does not turn on pipefail by default, and a `djd doctor | grep -q` would pass whatever
 # doctor exits with.
-# Doctor's other checks fail in these containers (a missing sshd), which is why `ok` lines are matched
-# by name and only a FAIL line also requires the non-zero exit.
+# Doctor's other checks fail in some scenarios (bootstrap is not converged once a scenario selects a module or edits
+# a dotfile), which is why `ok` lines are matched by name and only a FAIL line also requires the non-zero exit.
 doctor_lib=$(
     cat <<'EOF'
 set -e
