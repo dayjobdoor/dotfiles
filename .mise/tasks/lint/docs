@@ -63,7 +63,7 @@ spans=$(awk '
         for (i = 2; i <= n; i += 2) printf "%s\t%d\t%s\n", FILENAME, FNR, part[i]
     }' $docs)
 
-fail() {
+report() {
     echo "lint: $1:$2: $3" >&2
     broken=1
 }
@@ -106,12 +106,12 @@ while IFS=$'\t' read -r f line span; do
         *)
             case $tok in */*) ;; *) continue ;; esac
             case $non_repo_roots in *" ${tok%%/*}/ "*) continue ;; esac
-            fail "$f" "$line" "missing path: $tok"
+            report "$f" "$line" "missing path: $tok"
             continue
             ;;
         esac
         case $allow_paths in *" $tok "*) continue ;; esac
-        [ -e "$tok" ] || fail "$f" "$line" "missing path: $tok"
+        [ -e "$tok" ] || report "$f" "$line" "missing path: $tok"
     done
     # 2. commands: after `mise run` and `djd`, only the first word that is no flag. A span without `mise run ` or `djd `
     # holds none, and most of the thousands of spans hold neither: forking a grep and a sed for each took most of a minute
@@ -136,7 +136,7 @@ while IFS=$'\t' read -r f line span; do
         esac
         case $name in '' | -* | '<'* | '$'* | '['* | *'<'* | *'|'*) continue ;; esac
         case $allow_cmds in *" $prog:$name "*) continue ;; esac
-        case $known_cmds in *" $name "*) ;; *) fail "$f" "$line" "unknown command: $cmd" ;; esac
+        case $known_cmds in *" $name "*) ;; *) report "$f" "$line" "unknown command: $cmd" ;; esac
     done < <(grep -oE '(^|[^[:alnum:]_.:/-])(mise run|djd) [^&|;]+' <<<"$span" | sed -E 's/^[^a-z]//' || true)
 done <<<"$spans"
 
@@ -148,7 +148,7 @@ code="install.sh home mise-config .mise/tasks tests .devcontainer .github .mise/
 code_vars=$(grep -rhoE --exclude=docs 'DJD_[A-Z][A-Z0-9_]*' $code | sort -u)
 for f in $docs; do
     while IFS=: read -r line var; do
-        grep -qxF -- "$var" <<<"$code_vars" || fail "$f" "$line" "variable not found in code: $var"
+        grep -qxF -- "$var" <<<"$code_vars" || report "$f" "$line" "variable not found in code: $var"
     done < <(grep -noE 'DJD_[A-Z][A-Z0-9_]*' "$f" || true)
 done
 
