@@ -3,9 +3,11 @@
 What each release changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com). The versions are the GitHub releases, `X.Y.Z` tags that `tag.yaml` cuts after every green push run of CI on `main` ([release chain](docs/maintenance.md#release-chain)), so a change adds its entry under the next version, or under a new `Unreleased` heading until that release exists. Planned work is in [ROADMAP.md](ROADMAP.md).
 
 ## Unreleased
-- Lint: `lint:config` fails when a check in `.mise/tasks/lint/` is missing from the `depends` of `[tasks.lint]` in `.mise/config.toml`, so `mise run lint` cannot skip it.
 
-- Tests: `djd-module` checks that every module in the canonical order has its `config.<module>.toml` and the reverse (mise ignores a `MISE_ENV` name without a file), and `lint.sh` checks each branch of the `lint:docs` test-list check, the last sheldon plugin's `rev`, a reformatted mise pin, an unknown command in the docs, and the `*.yml` and missing-token branches of `lint:workflows`.
+- Lint: `lint:config` fails when a check in `.mise/tasks/lint/` is missing from the `depends` of `[tasks.lint]` in `.mise/config.toml`, so `mise run lint` cannot skip it.
+- zsh: `.zshrc` no longer runs `setopt hist_expand auto_param_keys auto_param_slash list_types prompt_subst` or `autoload -Uz colors && colors`. A `.zshrc.local` that uses `$fg[...]` needs its own `autoload -Uz colors && colors`.
+- agent: `PI_NATIVES_DIR` is built from the `OMP_PROFILE` of `mise-config/config.agent.toml` itself, so an `OMP_PROFILE` set in `config.local.toml` needs its own `PI_NATIVES_DIR`.
+- Tests: `djd-module` checks that every module in the canonical order has its `config.<module>.toml` and the reverse (mise ignores a `MISE_ENV` name without a file), and `lint.sh` checks each branch of the `lint:docs` test-list check, the last sheldon plugin's `rev`, a reformatted mise pin, an unknown command in the docs, and the `*.yml` branch of `lint:workflows` and a `push.yaml` with no installer token.
 
 ## 0.0.32 (2026-12-15)
 
