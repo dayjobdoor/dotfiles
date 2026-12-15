@@ -190,7 +190,7 @@ setup
 # The stub answers after 10 s; reaching the desktop must take at most 2 s, and the poller must outlast the 10 s.
 login 10
 wait_for 2 logged 'desktop starts' || fail "the desktop did not start within 2 s: the script waits for the audio server, or the stub dbus-launch refused it (the log says so for a call without --exit-with-session)"
-server_up && fail "the stub server answered before the desktop started, so the scenario proves nothing"
+if server_up; then fail "the stub server answered before the desktop started, so the scenario proves nothing"; fi
 wait_for 15 server_up || fail "the stub server never answered"
 wait_for 8 connected 1 || fail "wireplumber never connected after the server answered (it gave up waiting)"
 wait_for 5 logged 'pipewire-pulse starts' || fail "pipewire-pulse never started"
@@ -295,7 +295,7 @@ login 0 DESKTOP_RC=3
 wait_for 5 connected 1 || fail "wireplumber never connected"
 wait_for 5 logged 'pipewire-pulse starts' || fail "pipewire-pulse never started"
 sleep 1.5
-exited && fail "the script ended while the desktop still ran"
+if exited; then fail "the script ended while the desktop still ran"; fi
 all_alive || fail "a process the script started ended while the desktop still ran"
 [ "$(count 'wireplumber connects')" = 1 ] || fail "wireplumber was started again while the desktop ran"
 : >"$state/logout"

@@ -2,7 +2,7 @@
 # The server module's post-packages hook, which refuses an apply that would lock the user out of ssh, and the
 # sshd-keys-only check that server-pre-dotfiles and djd doctor run. Run it inside the image; it needs sudo (the
 # image's dayjobdoor user has it without a password) and bash.
-# usage: tests/server-hooks.sh
+# usage: mise run test:offline server-hooks
 #
 # Contract
 #   - No valid key in ~/.ssh/authorized_keys (missing file, empty file, only comments, malformed or truncated) exits 1.
@@ -17,8 +17,9 @@
 #   - The shared keys-only check accepts the three managed drop-in directives without running sshd, but rejects a
 #     corrupted drop-in when sshd -T reports that passwords are enabled.
 #
-# The hook is run for real. It changes the machine: the docker group (created if missing) and the sshd_config.d
-# directory stay; the user's docker membership and a drop-in under /etc/ssh/sshd_config.d are removed again.
+# The hook is run for real, so it refuses a real checkout (run it through test:offline). It changes the container:
+# the docker group (created if missing) and the sshd_config.d directory stay; the docker membership, the test drop-in
+# and the sshd stub are removed, and sshd_config and the managed drop-in are restored or removed.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -30,10 +31,13 @@ managed_dropin=/etc/ssh/sshd_config.d/10-djd.conf
 sshd_config=/etc/ssh/sshd_config
 sshd_stub=/usr/local/sbin/sshd
 config_saved=
+config_written=
+dropin_saved=
 stub_created=
 me=$(id -un)
 cleanup() {
     sudo rm -f "$dropin" "$managed_dropin"
+    if [ -n "$dropin_saved" ]; then sudo cp "$work/managed_dropin.orig" "$managed_dropin"; fi
     if [ -n "$config_saved" ]; then
         sudo cp "$work/sshd_config.orig" "$sshd_config"
     elif [ -n "$config_written" ]; then
@@ -43,12 +47,12 @@ cleanup() {
     sudo gpasswd -d "$me" docker >/dev/null 2>&1 || true
     rm -rf "$work"
 }
-trap cleanup EXIT
 
 fail() {
     echo "server-hooks: $1" >&2
     exit 1
 }
+[ ! -e "$here/../.git" ] || fail "run through test:offline, not in a real checkout"
 
 in_docker() { [[ " $(id -nG "$me") " == *" docker "* ]]; }
 want_docker() { in_docker || fail "$1: the hook succeeded but $me is not in the docker group"; }
@@ -59,6 +63,11 @@ if ! getent group docker >/dev/null; then sudo groupadd docker; fi
 sudo install -d /etc/ssh/sshd_config.d
 # the membership checks below mean nothing for a user who is in the group already (the image has none)
 if in_docker; then fail "$me is already in the docker group; run this in the image (mise run test:offline)"; fi
+trap cleanup EXIT
+if sudo test -f "$managed_dropin"; then
+    sudo cp "$managed_dropin" "$work/managed_dropin.orig"
+    dropin_saved=1
+fi
 
 # run [VAR=value...]: sets rc and $work/err; $HOME is $work/home. -u: see the contract.
 rc=0
