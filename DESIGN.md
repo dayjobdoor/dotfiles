@@ -73,7 +73,7 @@ The front matter holds the Kanagawa Dragon palette that starship uses and ghostt
 | Layer | Theme | Source in this repo |
 | --- | --- | --- |
 | ghostty | Kanagawa Dragon, background `#112233` (surface), foreground `#D4C69A` (on-surface) | `home/.config/ghostty/config` |
-| starship | `[palettes.color]`, the dragon colors above (its unused `white` is left out) | `home/.config/starship.toml` |
+| starship | `[palettes.color]`, the dragon colors above | `home/.config/starship.toml` |
 | herdr | built-in `kanagawa` | `home/.config/herdr/config.toml` |
 | zsh-autosuggestions | dragon gray `#a6a69c` for the suggestion text | `home/.config/zsh/.zshrc` |
 | lazygit, lazydocker | not themed; both use named ANSI colors (lazydocker `green`, `blue`, `white`; lazygit `blue`), so both follow the terminal palette | `home/.config/lazygit/config.yml`, `home/.config/lazydocker/config.yml` |

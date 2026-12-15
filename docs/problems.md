@@ -6,7 +6,7 @@ Pitfalls, accepted costs and known limits. Each entry says what goes wrong and w
 
 ### A program can rewrite a linked file
 
-A program can still change a tracked file through its link. lazygit rewrites its config in place when it migrates renamed keys, and `git config --global` appends to `~/.config/git/config`. Both leave the checkout dirty. A program that saves through a temporary file and a rename, such as `sed -i`, replaces the link with a regular file. `mise dot status` then reports `exists but is not a symlink`, and `djd doctor` reports `FAIL dotfiles` and lists the file. `djd apply` moves the new file aside as `<file>.djd-backup-<epoch>-<pid>` and links the repository file again, so the edit stays in the backup until you copy it into the checkout by hand. To keep the edit instead, for `~/.config/starship.toml`:
+A program can still change a tracked file through its link. lazygit rewrites its config in place when it migrates renamed keys, `git config --global` appends to `~/.config/git/config`, and pi writes `lastChangelogVersion`, `extensionChangelogVersions` and the model it last used into `~/.config/pi/agent/settings.json` at its first start, after an update and on a model switch. Each leaves the checkout dirty, and `djd update` then stops at the merge if the same file changed upstream; commit or drop the change with `git -C ~/.dotfiles` first. A program that saves through a temporary file and a rename, such as `sed -i`, replaces the link with a regular file. `mise dot status` then reports `exists but is not a symlink`, and `djd doctor` reports `FAIL dotfiles` and lists the file. `djd apply` moves the new file aside as `<file>.djd-backup-<epoch>-<pid>` and links the repository file again, so the edit stays in the backup until you copy it into the checkout by hand. To keep the edit instead, for `~/.config/starship.toml`:
 
 1. Run `mise dot add ~/.config/starship.toml`. It saves the regular file as `~/.dotfiles/home/.config/starship.toml`, because the file lies in the tree of the `home` dotfile group, and then applies the whole group again. The `pre-dotfiles` hook does not run for it, so when another regular file blocks a link, mise stops with `refusing to overwrite existing files` and saves nothing. Then copy the file by hand with `cp ~/.config/starship.toml ~/.dotfiles/home/.config/starship.toml` and run `djd apply`, which moves the regular files aside and links the checkout files.
 2. Run `git -C ~/.dotfiles diff` and check the change. To drop it, run `git -C ~/.dotfiles checkout -- home/.config/starship.toml`.
@@ -58,13 +58,14 @@ What that costs, so it is a decision and not an accident: the image is about 2.6
 
 xrdp 0.10.1 on Ubuntu 26.04, probed in November 2026 with FreeRDP 3.32.1 from a container against a server container on an arm64 host. The client image is amd64 and ran emulated. [SECURITY.md](../SECURITY.md#known-limits-of-the-rdp-service) summarizes the limits for reporters. This section keeps the evidence.
 
-The repository sets three things, and `djd doctor` and `test:desktop` check the first two.
+The repository sets four things, and `djd doctor` and `test:desktop` check the first two.
 
 | Setting | File | Value | Set by |
 | --- | --- | --- | --- |
 | `security_layer` | `/etc/xrdp/xrdp.ini` | `tls` | `hooks/desktop-final` |
 | `AllowRootLogin` | `/etc/xrdp/sesman.ini` | `false` | `hooks/desktop-final` |
 | TLS key and certificate | `/etc/xrdp/key.pem`, `cert.pem` | new at every container start | `.devcontainer/desktop-entrypoint.sh`, with `make-ssl-cert generate-default-snakeoil --force-overwrite` |
+| `[vnc-any]`, `[neutrinordp-any]` | `/etc/xrdp/xrdp.ini` | removed | `hooks/desktop-final` |
 
 Everything else is the xrdp package default.
 

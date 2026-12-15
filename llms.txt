@@ -29,7 +29,7 @@ The layout of the repository, with the purpose of each entry, is in [Directory](
 - [home/](home/): dotfiles symlinked into ~
 - [.mise/tasks/](.mise/tasks/): repo tasks
 - [.mise/config.toml](.mise/config.toml): the short repo tasks and mise settings
-- [.env.example](.env.example): the variable names for agent providers and tokens, no values
+- [.env.example](.env.example): the variable names for agent providers and tokens; the only value is the gateway name default
 - [.devcontainer/.env.example](.devcontainer/.env.example): the compose variable `PASSWORD` and a commented `TUNNEL_TOKEN`; copy it to `.devcontainer/.env`
 - [.editorconfig](.editorconfig): editor formatting rules
 - [.shellcheckrc](.shellcheckrc): shellcheck settings

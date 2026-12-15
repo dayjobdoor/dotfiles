@@ -45,6 +45,7 @@ What it changes on the machine:
 - The `server` module turns password and root logins off for ssh. Its `post-packages` hook refuses to continue when your user has no key in `~/.ssh/authorized_keys`, when the apply runs as root, or when sshd listens on a port other than 22, because each would lock you out. `DJD_SKIP_SSH_CHECKS=1` skips the refusals on a machine that you reach another way (a console, `incus exec`, `multipass exec`).
 - The system locale stays `C.UTF-8`, so agents and ssh logins get English output. Only the RDP desktop session is Japanese (`~/.xsession` sets `LANG=ja_JP.UTF-8`).
 - Every machine runs xrdp (TLS only) on 3389/tcp. Without the `server` module nothing limits it to loopback and private networks, and `djd module add` warns about that.
+
 Anonymous GitHub API limits can stop tool installs. mise reads `MISE_GITHUB_TOKEN`, so set it in the environment of the `sh` that runs the installer. A `docker compose` build reads `GITHUB_TOKEN` from the environment instead. The token needs no scope, and [SECURITY.md](SECURITY.md#github-tokens) says why a scoped one is a risk.
 
 ```sh

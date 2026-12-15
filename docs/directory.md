@@ -19,7 +19,7 @@ AGENTS.md               rules for coding agents, where each kind of change goes,
 DESIGN.md               design tokens in the google-labs-code/design.md format
 ROADMAP.md, CHANGELOG.md  what is planned, by horizon, and what each release changed
 llms.txt                index of the docs for language-model readers
-.env.example            the variable names for the agent providers and tokens, with no values
+.env.example            the variable names for the agent providers and tokens; the only value is the gateway name default
 docs/                   requirements, architecture, problems, tech, directory, references, testing and maintenance, one .md each
 mise-config/            linked as ~/.config/mise, the global config
   config.toml           base module: settings, core tools, base apt packages, locale, login shell, dotfile group home, the sheldon tool
@@ -67,8 +67,9 @@ The shell files and tools put their files in these places. [architecture.md](arc
 | Configuration | `~/.config`, with `~/.config/zsh` as `ZDOTDIR`, `~/.config/npm/npmrc` for npm, and `~/.config/djd` for `profile.local`, `bashrc.local`, and `age.txt` | the dotfile deployment, `djd secret`, npm |
 | History | `$XDG_STATE_HOME`: `zsh/history`, `bash/history`, `lesshst`, `python_history`, `node_repl_history`, `djd/sshd-dropin`, the stamp that makes `hooks/server-pre-dotfiles` reload sshd only when the drop-in changed, and `djd/xrdp-restart`, the stamp that makes `hooks/desktop-final` restart xrdp once per change, and `enhancd/`, enhancd's directory log | `.zshrc`, `.bashrc`, `.profile`, less, `hooks/server-pre-dotfiles`, `hooks/desktop-final` |
 | Cache | `$XDG_CACHE_HOME`: `zsh/zcompdump-<version>`, `zsh/zcompcache`, `zsh/init/`, `bash/init/`, `npm/`, `bun/`, and `fast-syntax-highlighting/` (or `fsh/`, when the first is not writable) | `.zshrc`, `.bashrc`, npm, bun, fast-syntax-highlighting |
-| Data | `$XDG_DATA_HOME`: `mise/` with the shims, `sheldon/` with the zsh plugin checkouts and `plugins.lock`, and `cargo/` and `rustup/` (the `full` module) | mise, the `postinstall` of hackgen, zed, zen, obsidian, vicinae, and ferdium, the Dockerfile |
-| Executables | `~/.local/bin`, which holds `djd` and the mise binary that `install.sh` installs | the dotfile deployment, `install.sh` |
+| Data | `$XDG_DATA_HOME`: `mise/` with the shims, `sheldon/` with the zsh plugin checkouts and `plugins.lock`, and `zoxide/` and `autojump/`, the directory-jump databases | mise, sheldon, zoxide, autojump |
+| Fixed data | `~/.local/share` whatever `XDG_DATA_HOME` says: `fonts/` (HackGen), `applications/` and `icons/` (the menu entries of Zed, Zen, Obsidian, Vicinae and Ferdium, and in the Docker image Brave's), and `cargo/` and `rustup/` (the `full` module) | the `postinstall` of hackgen, zed, zen, obsidian, vicinae, and ferdium, the Dockerfile, `config.full.toml` |
+| Executables | `~/.local/bin`, which holds `djd`, `herdr-dev`, `sec` and `x`, and the mise binary that `install.sh` installs | the dotfile deployment, `install.sh` |
 
 less picks `$XDG_STATE_HOME/lesshst` itself when that directory exists, and falls back to `~/.local/state/lesshst`, then `~/.lesshst`. `~/.local/state` always exists on a mise machine, because mise creates `state/mise` there. fast-syntax-highlighting runs `curl` the first time it loads, in the deferred source of `.zshrc`, to download `secondary_theme.zsh` into its cache directory.
 
