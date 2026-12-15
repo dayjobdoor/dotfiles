@@ -152,6 +152,6 @@ These statements are open ends, not known failures.
 - Windows App and mstsc were not tried against the TLS-only xrdp; FreeRDP was.
 - The README recipes were not run as written: the multipass launch with its `chpasswd` block, and the incus `passwd` and RDP steps. `test:vm` runs the part above the `# djd-install-below` line of `cloud-init/vm.yaml` and the install.
 - The startup time of the sheldon plugin set was not measured. The old set measured 102.5 ms.
-- `full-weekly.yaml` has no recorded disk use since the desktop moved into the base (`df -h /` runs only before the build): it failed every week from 2026-11-22 and on 2026-12-14, and passed on 2026-12-07 (820 s) and 2026-12-08 (526 s).
+- `full-weekly.yaml` has no recorded disk use since the desktop moved into the base (`df -h /` runs only before the build): it failed every week from 2026-11-22 and on 2026-12-14, and passed on 2026-12-07 and 2026-12-08 ([times](maintenance.md#timeouts)).
 - A rebuilt image replaces a compose container, and the new one has none of the old container's files; this is compose's behavior and was not tested here.
 - The repository settings in [maintenance.md](maintenance.md#harden-the-repository-settings) are not applied.

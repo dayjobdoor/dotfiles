@@ -64,7 +64,7 @@ xychart-beta
     x-axis ["lint", "image", "vm", "lint-docs", "build-images", "merge", "tag", "full-weekly"]
     y-axis "seconds" 0 --> 3600
     bar [900, 1800, 1500, 600, 1800, 600, 3600, 3600]
-    line [24, 657, 212, 15, 514, 14, 574, 1277]
+    line [24, 657, 212, 15, 514, 14, 574, 820]
 ```
 
 ## Release chain

@@ -64,7 +64,7 @@ components:
 
 The stack a person or agent sees on a djd machine: ghostty (part of the base) runs a login zsh with the starship prompt, and a login zsh starts herdr (when and how: [README.md](README.md#install-on-a-machine)). The base also installs XFCE and xrdp, but nothing sets ghostty as XFCE's default terminal.
 
-ghostty and the starship prompt use Kanagawa Dragon, and herdr uses its built-in `kanagawa` theme. That theme is probably the Wave palette, a sibling of Dragon in the same family (an inference: the herdr binary names `kanagawa` and `kanagawa-lotus`, and no palette was compared). ghostty overrides the theme's background and foreground with its own navy background and pale yellow-green text. lazygit, lazydocker, micro and lsd keep their own color settings, and fzf and XFCE have no theme in this repo. The look is dark, low-saturation and low-glare, and depth comes from transparency, never shadows.
+ghostty and the starship prompt use Kanagawa Dragon, and herdr uses its built-in `kanagawa` theme. That theme is probably the Wave palette, a sibling of Dragon in the same family (an inference: the herdr binary names `kanagawa` and `kanagawa-lotus`, and no palette was compared). ghostty overrides the theme's background and foreground with its own navy background and pale yellow-green text. lazygit, lazydocker and micro keep their own color settings, lsd its default colors, and fzf and XFCE have no theme in this repo. The look is dark, low-saturation and low-glare, and depth comes from transparency, never shadows.
 
 ## Colors
 
@@ -78,7 +78,7 @@ The front matter holds the Kanagawa Dragon palette that starship uses and ghostt
 | zsh-autosuggestions | dragon gray `#a6a69c` for the suggestion text | `home/.config/zsh/.zshrc` |
 | lazygit, lazydocker | not themed; both use named ANSI colors (lazydocker `green`, `blue`, `white`; lazygit `blue`), so both follow the terminal palette | `home/.config/lazygit/config.yml`, `home/.config/lazydocker/config.yml` |
 | micro | not themed; micro's own `default` colorscheme | `home/.config/micro/settings.json` |
-| lsd | not themed; its default palette of ANSI names and 256-color numbers | `home/.config/lsd/config.yaml` |
+| lsd | not themed; its default palette of ANSI names and 256-color numbers | none |
 | fzf, XFCE | not themed; this repo sets no fzf colors and no XFCE theme | none |
 | pi, omp | not themed here; pi sets no theme and uses its own default, omp sets `dark-monokai` (dark) and `titanium` (light) | `home/.config/omp/profiles/god/agent/config.yml` |
 

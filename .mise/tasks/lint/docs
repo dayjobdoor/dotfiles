@@ -68,7 +68,7 @@ fail() {
     broken=1
 }
 
-# gitignored, so absent in a fresh checkout
+# .devcontainer/.env is gitignored, so absent in a fresh checkout
 # agent (a module) and desktop (the compose service before it became ubuntu): their directories were folded into home/ and still
 # count as past top-level names
 allow_paths=" .devcontainer/.env agent desktop "
@@ -145,10 +145,10 @@ code="install.sh home mise-config .mise/tasks tests .devcontainer .github .mise/
 # --exclude=docs matches file names, not directories: it skips this script (.mise/tasks/lint/docs), so a variable it only
 # mentions in its own text does not count as found in code. No directory in $code is named docs.
 # shellcheck disable=SC2086
-known=$(grep -rhoE --exclude=docs 'DJD_[A-Z][A-Z0-9_]*' $code | sort -u)
+code_vars=$(grep -rhoE --exclude=docs 'DJD_[A-Z][A-Z0-9_]*' $code | sort -u)
 for f in $docs; do
     while IFS=: read -r line var; do
-        grep -qxF -- "$var" <<<"$known" || fail "$f" "$line" "variable not found in code: $var"
+        grep -qxF -- "$var" <<<"$code_vars" || fail "$f" "$line" "variable not found in code: $var"
     done < <(grep -noE 'DJD_[A-Z][A-Z0-9_]*' "$f" || true)
 done
 

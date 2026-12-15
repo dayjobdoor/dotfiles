@@ -2,6 +2,12 @@
 
 What each release changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com). The versions are the GitHub releases, `X.Y.Z` tags that `tag.yaml` cuts after every green push run of CI on `main` ([release chain](docs/maintenance.md#release-chain)), so a change adds its entry under the next version, or under a new `Unreleased` heading until that release exists. Planned work is in [ROADMAP.md](ROADMAP.md).
 
+## Unreleased
+
+- Lint: `lint:config` fails when an npm extension that pi and omp both load has two versions.
+- Tests: checks that could not fail now can (the mise-action pin, the workflow count of `ci`, exit codes in `djd-module` and `server-hooks`).
+- Config: git, lsd, the devcontainer and `pypi` drop values equal to their defaults; the ruby prompt symbol is the ruby icon instead of Rust's; HackGen installs to `~/.local/share/fonts` whatever `XDG_DATA_HOME` says.
+
 ## 0.0.30 (2026-12-15)
 
 - Lint: `lint:config` runs on macOS's bash 3.2 again, and `lint:docs` fails when a test in `tests/` is missing from the choices or the default list of `test:offline`.

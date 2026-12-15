@@ -23,7 +23,7 @@ flowchart LR
 `mise run lint` runs six checks in parallel. Each check installs only its own tools. `lint` has no body of its own. It depends on the six `lint:*` tasks.
 
 - `lint:shell` runs shellcheck and `shfmt -i 4` over every file whose first line is a `sh` or `bash` shebang (with or without options, directly or through `env`), plus `home/.profile`, `.bash_profile`, and `.bashrc`, and `zsh -n` on each zsh startup file separately. It does not lint the inline `postinstall` scripts in the TOML files. When `shfmt` finds a difference, it prints `lint: shell is not formatted; run mise run lint:fix`.
-- `lint:config` runs `mise fmt` and `mise tasks validate`. It skips the gitignored `*.local.toml` files. It also requires that the `min_version` line of `.mise/config.toml`, the `min_version` line of `mise-config/config.toml`, and every `jdx/mise-action` step (an unquoted `version:` line) name the same mise release, because no bot bumps them. `install.sh` is not a pin, because it reads `min_version`. The check fails and names the source when a pin is missing or reformatted. Last, it requires that `home/.config/pi/agent/AGENTS.md` and `home/.config/omp/profiles/god/agent/RULES.md` are identical.
+- `lint:config` runs `mise fmt` and `mise tasks validate`. It skips the gitignored `*.local.toml` files. It also requires that the `min_version` line of `.mise/config.toml`, the `min_version` line of `mise-config/config.toml`, and every `jdx/mise-action` step (an unquoted `version:` line) name the same mise release, because no bot bumps them. `install.sh` is not a pin, because it reads `min_version`. The check fails and names the source when a pin is missing or reformatted. Last, it requires that `home/.config/pi/agent/AGENTS.md` and `home/.config/omp/profiles/god/agent/RULES.md` are identical, and that an npm plugin of `home/.config/omp/profiles/god/plugins/package.json` that pi also loads has the same version in `home/.config/pi/agent/settings.json`.
 - `lint:workflows` runs jactionlint over the workflows and `dependabot.yml`, compares the runner labels with `.actrc`, runs hadolint, checks that `Dockerfile.dockerignore` still holds every credential pattern and no unexpected later negation, and validates `compose.yaml` with `docker compose config` where docker exists. It fails on a workflow named `*.yml`, because the other checks read `*.yaml` only, and on a release step whose installer token is not `DJD_GITHUB_TOKEN`.
 - `lint:design` lints `DESIGN.md`.
 - `lint:docs` runs the checks in the next list, and also runs alone in the `lint-docs` job of `docs.yaml`.
@@ -211,7 +211,7 @@ Where a new test goes:
 | Something that needs systemd, ufw, sshd, or docker | `tests/vm-checks.sh` |
 | Something that needs RDP or X | `.mise/tasks/test/desktop` |
 
-`lint:docs` fails when a `tests/*.sh` is in no task, is missing from the choices or the default list of `test:offline`, or is not named in `docs/directory.md`.
+See [lint](#lint) for how `lint:docs` checks the test list.
 
 ## Failure output
 
