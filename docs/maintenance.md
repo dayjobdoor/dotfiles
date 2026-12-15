@@ -54,9 +54,9 @@ flowchart LR
 | `push.yaml` `build-images` | 30 min | 449 s on amd64 and 514 s on arm64 |
 | `push.yaml` `merge` | 10 min | 14 s |
 | `tag.yaml` release job | 60 min | 574 s for the run that published release 0.0.9, which waits for `push.yaml` |
-| `full-weekly.yaml` | 60 min | 1277 s on 8 November, before the desktop moved into the base; the image is now about 5 GB larger, and the run has not been measured again |
+| `full-weekly.yaml` | 60 min | 820 s on 7 December and 526 s on 8 December, with the desktop in the base (1277 s on 8 November, before it moved) |
 
-The measured values are single runs from 9 November 2026 (the CI run of commit 8e257db and the release that followed it), except the `full-weekly.yaml` row. For a job with two architectures the chart shows the slower one. A timeout covers the slowest expected case with room, and it also limits how long a hung job holds its token. `full-weekly.yaml` prints `df -h /` first, because a red run once died with `No space left on device` and left no log.
+The measured values are single runs from 9 November 2026 (the CI run of commit 8e257db and the release that followed it), except the `full-weekly.yaml` row. For a job with two architectures the chart shows the slower one. A timeout covers the slowest expected case with room, and it also limits how long a hung job holds its token.
 
 ```mermaid
 xychart-beta

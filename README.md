@@ -203,7 +203,7 @@ rm ~/.config/mise                        # the link to this repository's mise co
 rm -rf ~/.dotfiles                       # a clone; check `git -C ~/.dotfiles status` and push first. If it is a link to your own checkout, use `rm ~/.dotfiles` instead
 ```
 
-`~/.local/share/mise` and `~/.local/bin/mise` hold mise and the installed tools. These also stay, and you delete them by hand if you want them gone: `~/.config/djd` (your age key `age.txt`, `profile.local` and `bashrc.local`), `~/.local/state/djd` (the restart and sshd stamps), the zsh plugin checkouts in `~/.local/share/sheldon`, `~/.cache/zsh` and `~/.cache/bash`, and what the base wrote outside the home: `/etc/locale.conf`, `/etc/apt/apt.conf.d/90djd-conffiles`, `/etc/apparmor.d/djd-electron`, the `wireshark` and `input` group memberships, and the HackGen font and the app menu entries and icons under `~/.local/share`. Packages, ufw rules and the `docker` group stay; remove them with `apt`, `ufw` and `gpasswd -d "$USER" docker`. Files moved aside as `*.djd-backup-*` are yours to move back. Removing `server` brings back password logins and published ports on every address, and `djd module remove` prints a warning ([tech.md](docs/tech.md#modules) has the details).
+`~/.local/share/mise` and `~/.local/bin/mise` hold mise and the installed tools. These also stay, and you delete them by hand if you want them gone: `~/.config/djd` (your age key `age.txt`, `profile.local` and `bashrc.local`), `~/.local/state/djd` (the restart and sshd stamps), `~/.local/state/enhancd` (enhancd's directory log), the zsh plugin checkouts in `~/.local/share/sheldon`, `~/.cache/zsh` and `~/.cache/bash`, and what the base wrote outside the home: `/etc/locale.conf`, `/etc/apt/apt.conf.d/90djd-conffiles`, `/etc/apparmor.d/djd-electron`, the `wireshark` and `input` group memberships, and the HackGen font and the app menu entries and icons under `~/.local/share`. Packages, ufw rules and the `docker` group stay; remove them with `apt`, `ufw` and `gpasswd -d "$USER" docker`. Files moved aside as `*.djd-backup-*` are yours to move back. Removing `server` brings back password logins and published ports on every address, and `djd module remove` prints a warning ([tech.md](docs/tech.md#modules) has the details).
 
 ## Fork
 
@@ -234,7 +234,7 @@ mise trust                            # once per clone, by you on a machine you 
 mise tasks ls                        # list tasks
 mise run lint                        # shell, mise configs, workflows + Dockerfile, DESIGN.md, docs links and secrets, in parallel
 mise run lint:fix                    # rewrite shell and mise TOML formatting
-mise run test:offline [test]         # the eight offline tests on the current tree in an existing djd:latest with no network and no build
+mise run test:offline [test]         # the offline tests on the current tree in an existing djd:latest with no network and no build
 mise run test                        # builds the image, then the offline tests, doctor, PATH, shell startup, backup and checkout re-apply, secrets round trip
 mise run test:desktop                # the image: RDP login starts XFCE through ~/.xsession, xrdp-sink is the default audio sink, and brave, ghostty, zen and zed run
 mise run test:vm                     # fresh incus or multipass VM: base, server and warp install, hardening, module removal

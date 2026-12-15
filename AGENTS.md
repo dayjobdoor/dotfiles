@@ -9,20 +9,20 @@ Ubuntu 26.04-only dotfiles managed by mise. Read [docs/requirements.md](docs/req
 - Use absolute paths inside this checkout. `djd`, `install.sh` and the djd tasks act on `~/.dotfiles`, never on the current directory.
 - No secrets in the repo. Follow [SECURITY.md](SECURITY.md); per-machine values go in the local override files it lists.
 - Test assertions: `! cmd` is exempt from `set -e`, and zsh does not turn on `pipefail` by default, so `cmd | grep -q` hides the exit status of `cmd`. Write `if cmd; then exit 1; fi` and use here-strings. Make each new check fail once on a broken copy before you trust it.
-- Done means `mise run lint` and the narrowest test below pass, and every hit of `git grep -n <changed name> -- '*.md' llms.txt` is updated. `lint:docs` checks links, anchors and the repo paths, commands and `DJD_` variables in code spans, but not prose, so prose can drift.
+- Done means `mise run lint` and the narrowest test below pass, and every hit of `git grep -n <changed name> -- '*.md' llms.txt` is updated. `lint:docs` checks links, anchors, the repo paths and commands in code spans, every `DJD_` variable name and the list of tests, but not prose, so prose can drift.
 
 ## Verify
 
-CI runs the same mise tasks (`lint`, `test`, `test:desktop`, `test:vm`). Tests that install or apply anything run in Docker or a throwaway incus or multipass VM, never on the host. `mise run lint` runs on the host and installs its user-level tools there. On a machine where the repo is trusted by mise, run the tasks directly (`mise run lint && mise run test`), run one lint check (`mise run lint:docs`, `lint:shell`, `lint:config`, `lint:workflows`, `lint:design`, `lint:secrets`), or run the offline tests alone on an existing `djd:latest` (`mise run test:offline djd-module`; no name runs all eight, and `xsession-audio` is the slow one, see [docs/testing.md](docs/testing.md#test-map)). A whole CI job runs with act (`mise run ci image`).
+CI runs the same mise tasks (`lint`, `test`, `test:desktop`, `test:vm`). Tests that install or apply anything run in Docker or a throwaway incus or multipass VM, never on the host. `mise run lint` runs on the host and installs its user-level tools there. On a machine where the repo is trusted by mise, run the tasks directly (`mise run lint && mise run test`), run one lint check (`mise run lint:docs`, `lint:shell`, `lint:config`, `lint:workflows`, `lint:design`, `lint:secrets`), or run the offline tests alone on an existing `djd:latest` (`mise run test:offline djd-module`; no name runs all of them, and `xsession-audio` is the slow one, see [docs/testing.md](docs/testing.md#test-map)). A whole CI job runs with act (`mise run ci image`).
 
 Without trusting the repo on the host, the task files run directly, and lint runs inside the image. `tests/tree.sh` streams only tracked and unignored files as a tar archive (nothing is mounted), so ignored files such as `age.txt` stay on the host:
 
 ```sh
 export GITHUB_TOKEN=   # empty builds anonymously; or a token with no scopes (SECURITY.md#github-tokens). Never `gh auth token`
 bash .mise/tasks/lint/docs   # needs only bash; docs links, anchors, paths and commands
-.mise/tasks/test/offline     # the eight offline tests on an existing djd:latest
+.mise/tasks/test/offline     # the offline tests on an existing djd:latest
 .mise/tasks/build && .mise/tasks/test/_default
-.mise/tasks/test/desktop     # builds the same image first
+.mise/tasks/build && .mise/tasks/test/desktop
 .mise/tasks/test/vm   # incus or multipass
 tests/tree.sh | docker run --rm -i -e GITHUB_TOKEN djd:latest zsh -lc 'mkdir /tmp/w && tar -xf - -C /tmp/w && cd /tmp/w && mise trust .mise/config.toml && mise run lint'
 ```

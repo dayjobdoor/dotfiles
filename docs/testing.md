@@ -31,14 +31,14 @@ flowchart LR
 
 `lint:fix` rewrites shell and mise TOML formatting.
 
-`lint:docs` needs only bash, takes 10 to 20 s, and checks that:
+`lint:docs` needs only bash, takes about 2 s (one run on an arm64 Mac in December 2026), and checks that:
 
 - Relative Markdown links and anchors resolve, `llms.txt` included. It ignores headings inside code fences.
 - Every repo path in an inline code span exists. A leading `./` is allowed, and a path under a top-level name that existed in the git history but not now is reported. Without a git history, as in the docker lint run, only today's names count.
 - Every `mise run` and `djd` command in a span names a real task or command.
 - Every `DJD_` variable in the docs appears in the code.
 - Every `DJD_` variable in the code appears in some doc. `DJD_BAD`, `DJD_CHECK` and `DJD_CHECK2` (secret names that `test` makes up) are exempt.
-- Every `tests/*.sh` is named in `docs/directory.md` and is run by a task under `.mise/tasks/`. A bare name inside a quoted or space-delimited list counts as a reference, so a test with a common word for a name could pass trivially.
+- Every `tests/*.sh` is named in `docs/directory.md` and is run by a task under `.mise/tasks/`. A test that no task names by its path must be both a choice and in the default list of `.mise/tasks/test/offline`.
 
 ### The image tests, on amd64 and arm64
 
@@ -124,7 +124,7 @@ The `test:desktop` task builds the image (a cached build after `test`) and start
 
 Outside the numbered stages, `check_no_proxy_modules` asserts that `xrdp.ini` in the server offers no `vnc-any` or `neutrinordp-any` session and still has its `[Xorg]` session; `hooks/desktop-final` removes the two generic sessions, which would let the login screen name any host and port.
 
-`tests/xsession-audio.sh` runs the real `~/.xsession` against stub daemons, in a container of its own through `test:offline` (so in `test` too). `test:desktop` does not run it again: it ran the same script on the same files in the desktop container, 30 s of a CI step of about 110 s, and its real-session counterpart is the wireplumber respawn of stage 6. It took 30 s on a CI runner. It checks that:
+`tests/xsession-audio.sh` runs the real `~/.xsession` against stub daemons, in a container of its own through `test:offline` (so in `test` too). `test:desktop` does not run it again: it ran the same script on the same files in the desktop container, 30 s of a CI step of about 110 s, and its real-session counterpart is the wireplumber respawn of stage 6. It checks that:
 
 - The desktop starts without waiting for a server that is still starting.
 - wireplumber starts after the server answers and again after it dies.
@@ -142,13 +142,16 @@ It needs Linux, because it finds leftovers through `/proc`.
 The `test:vm` task starts a fresh Ubuntu 26.04 machine from `cloud-init/vm.yaml` up to its `# djd-install-below` line (the key import and the install below it are left out). In CI that is an incus system container (`images:ubuntu/26.04/cloud`). It pipes `install.sh` into `sh -s -- server warp` (the README's `server` install plus the warp module), with the tree under test as the clone source. Both the install and `tests/vm-checks.sh` run with `DJD_SKIP_SSH_CHECKS=1`, because the VM has no authorized key, which the server module's `post-packages` hook would otherwise refuse. Then `tests/vm-checks.sh` runs inside it. The script refuses to run unless `DJD_TEST_VM=1`, and exits 2 with a message that names `mise run test:vm`, because it changes the machine: ufw rules, an sshd drop-in, and module removals. Only `test:vm` sets the variable. `test:vm` names the VM `djd-test-<pid>-<random>`, and it waits for cloud-init for at most 900 s (`timeout 900` runs inside the VM). A timeout prints `vm: cloud-init did not finish within 900 s`, and a cloud-init failure prints `vm: cloud-init failed (exit N)` followed by `cloud-init status --long`. The EXIT trap of `tests/vm-checks.sh` removes the test container, its network, and the sshd guard drop-in, so a failed or interrupted run leaves none of them. The checks are:
 
 - `cloud-init/vm.yaml` passes the cloud-init schema check, as a whole.
+- `install.sh` cloned the repository rather than linking it.
 - `djd doctor` passes, also under a Japanese locale, where a control shows that `ufw` would print its status in Japanese. It reports ok for the sshd and xrdp checks.
 - ufw has the expected default policy and rules, with RDP open to private networks only.
 - sshd accepts keys only. A drop-in that sorts first with `PasswordAuthentication yes` makes `djd apply` fail and `djd doctor` report `FAIL sshd`. Both succeed again after the file is removed.
 - A container published with `-p 80` listens on `127.0.0.1` only, on the default bridge and on a new network.
 - `ssh.socket`, avahi-daemon, xrdp, and docker are active.
 - The running xrdp started after the last change to `xrdp.ini` and `sesman.ini`, so the hardened settings are in the daemon and not only in the files.
-- The user is in the docker group.
+- The user is in the docker group, and in the `wireshark` and `input` groups, and the Electron AppArmor profiles are loaded.
+- `warp-svc` runs and waits for a registration.
+- `tests/desktop-apps.sh` passes.
 - `/etc/default/locale` is `C.UTF-8` and the generated `ja_JP` locale exists.
 - The HackGen font is installed, which `fc-list` shows as `HackGen35 Console NF`.
 - `mise bootstrap plan --detailed-exitcode` reports no changes.
@@ -197,7 +200,7 @@ The tasks:
 | `mise run test:vm` | The VM test. |
 | `mise run lint:docs` | The doc checks, with bash alone. |
 
-`test:offline` streams `tests/tree.sh` into one container per test and prints `== <test>` before each. The containers have no network (`--network none`), so "offline" is enforced, and the tests run on the current tree and not on the copy that the image holds. The run took about 40 s on an existing image in November 2026, with five tests (there are eight now), and has not been timed since. `tests/xsession-audio.sh` is the slow test. The names are listed in `.mise/tasks/test/offline`, twice. They are the choices of the `[test]...` argument and the default list in the `read` line. A new offline test needs its name in both places.
+`test:offline` streams `tests/tree.sh` into one container per test and prints `== <test>` before each. The containers have no network (`--network none`), so "offline" is enforced, and the tests run on the current tree and not on the copy that the image holds. The run took about 40 s on an existing image in November 2026, with five tests, fewer than today, and has not been timed since. `tests/xsession-audio.sh` is the slow test. The names are listed in `.mise/tasks/test/offline`, twice. They are the choices of the `[test]...` argument and the default list in the `read` line. A new offline test needs its name in both places.
 
 Where a new test goes:
 
@@ -208,7 +211,7 @@ Where a new test goes:
 | Something that needs systemd, ufw, sshd, or docker | `tests/vm-checks.sh` |
 | Something that needs RDP or X | `.mise/tasks/test/desktop` |
 
-`lint:docs` fails when a `tests/*.sh` is in no task or is not named in `docs/directory.md`.
+`lint:docs` fails when a `tests/*.sh` is in no task, is missing from the choices or the default list of `test:offline`, or is not named in `docs/directory.md`.
 
 ## Failure output
 
