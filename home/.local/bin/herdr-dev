@@ -135,9 +135,9 @@ elif server_running; then
 
         if ! has_tab Dev; then
             P=$(new_tab Dev "$HOME/Developer") || return 1
-            PB=$(split_pane "$P" down) || return 1                     # bottom row, full width
-            herdr pane split --pane "$P" --direction right >/dev/null  # top right, a bare shell
-            herdr pane split --pane "$PB" --direction right >/dev/null # bottom right, a bare shell
+            PB=$(split_pane "$P" down) || return 1                                 # bottom row, full width
+            herdr pane split --pane "$P" --direction right >/dev/null || return 1  # top right, a bare shell
+            herdr pane split --pane "$PB" --direction right >/dev/null || return 1 # bottom right, a bare shell
         fi
 
         # the agent module installs pi; a machine without it gets no Docs tab

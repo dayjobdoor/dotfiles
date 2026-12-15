@@ -10,7 +10,8 @@ die() {
     echo "djd-desktop-entrypoint: $*" >&2
     exit 2
 }
-user=${1:-dayjobdoor}
+[ $# -ge 1 ] || die "usage: djd-desktop-entrypoint USER [PASSWORD]"
+user=$1
 password=${2:-}
 secret=/run/secrets/djd_rdp_password
 if [ -z "$password" ] && [ -f "$secret" ]; then password=$(<"$secret"); fi
