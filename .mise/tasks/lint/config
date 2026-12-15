@@ -25,7 +25,7 @@ MISE_CONFIG_DIR="$PWD/mise-config" mise tasks validate
 # The mise release is pinned in several places that no bot bumps; they must name the same one (install.sh pins
 # none: it reads min_version). A pin whose line stops matching its sed would silently drop out of the comparison,
 # so every source must yield its count.
-pins=
+mise_pins=
 collect() { # source, expected number of pins, then the pins that the source's sed found
     local from=$1 want=$2
     shift 2
@@ -33,7 +33,7 @@ collect() { # source, expected number of pins, then the pins that the source's s
         echo "lint: $from has $# mise version pin(s) in the expected form, want $want" >&2
         exit 1
     fi
-    [ $# -eq 0 ] || pins+=$(printf '%s\n' "$@")$'\n'
+    [ $# -eq 0 ] || mise_pins+=$(printf '%s\n' "$@")$'\n'
 }
 # unquoted: the words are the pins, and none contains a space
 # shellcheck disable=SC2046
@@ -50,9 +50,9 @@ collect() { # source, expected number of pins, then the pins that the source's s
         ' "$f")
     done
 }
-if [ "$(sort -u <<<"$pins" | grep -c .)" -ne 1 ]; then
+if [ "$(sort -u <<<"$mise_pins" | grep -c .)" -ne 1 ]; then
     echo "lint: the mise versions in .mise/config.toml, mise-config/config.toml and the mise-action pins differ:" >&2
-    sort <<<"$pins" | grep . | uniq -c >&2
+    sort <<<"$mise_pins" | grep . | uniq -c >&2
     exit 1
 fi
 # pi reads AGENTS.md and omp reads RULES.md; they are meant to be the same text, and nothing else keeps them so
@@ -60,7 +60,8 @@ if ! cmp -s home/.config/pi/agent/AGENTS.md home/.config/omp/profiles/god/agent/
     echo "lint: home/.config/pi/agent/AGENTS.md and home/.config/omp/profiles/god/agent/RULES.md differ; keep them identical" >&2
     exit 1
 fi
-# every omp plugin is also a pi package, and maintenance.md keeps the two on one version
+# maintenance.md keeps an extension that both agents load on one version; an npm pin is the only form both files
+# spell the same way, and an omp-only or git-pinned plugin has nothing to compare with
 pi_pins=$(sed -n 's/^ *"npm:\(@*[^@"]*\)@\([^"]*\)",*$/\1 \2/p' home/.config/pi/agent/settings.json)
 omp_pins=$(sed -n '/"dependencies"/,/}/s/^ *"\([^"]*\)": "\([^"]*\)",*$/\1 \2/p' home/.config/omp/profiles/god/plugins/package.json)
 [ -n "$omp_pins" ] || {
@@ -68,8 +69,9 @@ omp_pins=$(sed -n '/"dependencies"/,/}/s/^ *"\([^"]*\)": "\([^"]*\)",*$/\1 \2/p'
     exit 1
 }
 while IFS= read -r pin; do
+    grep -q "^${pin%% *} " <<<"$pi_pins" || continue
     grep -qxF -- "$pin" <<<"$pi_pins" || {
-        echo "lint: omp plugin ${pin% *}@${pin#* } has no equal pin in home/.config/pi/agent/settings.json" >&2
+        echo "lint: omp plugin ${pin% *}@${pin#* } has another version in home/.config/pi/agent/settings.json" >&2
         exit 1
     }
 done <<<"$omp_pins"
