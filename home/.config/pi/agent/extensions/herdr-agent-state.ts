@@ -3,8 +3,9 @@
 // add custom hooks/plugins beside this file instead of editing it.
 // HERDR_INTEGRATION_ID=pi
 // HERDR_INTEGRATION_VERSION=9
-// local patch (44130bd): a nested Pi session reports nothing, and session_start does not await the report. A herdr
-// reinstall drops it; docs/problems.md says why it exists and tests/herdr-state.sh fails without it.
+// local patch (44130bd): a Pi started from a tool with an inherited PI_SESSION_ID reports nothing, and
+// session_start does not await the report. A herdr reinstall drops it; docs/problems.md says why it exists and
+// tests/herdr-state.sh fails without it.
 // @ts-nocheck
 
 import net from "node:net";

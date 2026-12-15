@@ -4,6 +4,10 @@ What each release changed, newest first, in the style of [Keep a Changelog](http
 
 ## Unreleased
 
+- pi: the agent module no longer sets `PI_TELEMETRY` or `enableInstallTelemetry`; pi 1.7.0 removed both, with its install telemetry.
+
+## 0.0.31 (2026-12-15)
+
 - Lint: `lint:config` fails when an npm extension that pi and omp both load has two versions.
 - Tests: checks that could not fail now can (the mise-action pin, the workflow count of `ci`, exit codes in `djd-module` and `server-hooks`).
 - Config: git, lsd, the devcontainer and `pypi` drop values equal to their defaults; the ruby prompt symbol is the ruby icon instead of Rust's; HackGen installs to `~/.local/share/fonts` whatever `XDG_DATA_HOME` says.
