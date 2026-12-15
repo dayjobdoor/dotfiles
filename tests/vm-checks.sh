@@ -29,9 +29,9 @@ test ! -L ~/.dotfiles
 git -C ~/.dotfiles rev-parse --verify -q HEAD >/dev/null
 ok install.sh cloned the repo
 
-# the Japanese locale is what ssh forwards to such a machine; the djd router has to undo it. Control: under
+# the Japanese locale is what ssh forwards to such a machine; the djd wrapper has to undo it. Control: under
 # this locale ufw does not speak English (mise matches "Status: active"), or the doctor run below would pass even
-# without the router. env, because sudo may drop LC_ALL.
+# without the wrapper. env, because sudo may drop LC_ALL.
 ja=$(sudo env LC_ALL=ja_JP.UTF-8 ufw status)
 if grep -q '^Status: active' <<<"$ja"; then
     echo "ufw still prints English under ja_JP.UTF-8: the locale check proves nothing" >&2

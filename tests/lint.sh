@@ -5,7 +5,8 @@
 # Contract
 #   - lint:secrets uses Git mode whenever .git exists, so a Git error cannot silently reduce the scan to files;
 #     a history-free copy still uses directory mode.
-#   - lint:config reads mise pins from action steps, not text printed by a run block.
+#   - lint:config reads mise pins from action steps, not text printed by a run block, and refuses an action pin
+#     that differs from min_version.
 #   - lint:workflows rejects a privileged release-installer token, reads runner labels only from runner settings,
 #     and rejects a missing credential ignore pattern or a later negation that re-includes a secret.
 #   - lint:shell propagates a file-enumeration error instead of checking a partial list and succeeding.
@@ -127,7 +128,7 @@ chmod +x "$work/shell-bin"/*
 rc=0
 env PATH="$work/shell-bin:/usr/bin:/bin" bash .mise/tasks/lint/shell >"$work/out" 2>"$work/err" || rc=$?
 [ "$rc" -ne 0 ] || fail "shell lint ignored a find failure and checked a partial tree"
-grep -q 'unreadable directory' "$work/err" || fail "shell lint failed for another reason than find: $(cat "$work/err")"
+[ "$(cat "$work/err")" = "find: unreadable directory" ] || fail "shell lint failed for another reason than find: $(cat "$work/err")"
 
 run_docs() {
     rc=0

@@ -3,7 +3,7 @@
 # through test:offline, which streams the tree into a disposable container without its .git directory.
 #
 # Contract
-#   - GITHUB_TOKEN= is passed as the explicit empty assignment to all five dry-run calls and to a normal job call;
+#   - GITHUB_TOKEN= is passed as the explicit empty assignment to the dry-run call of each workflow and to a normal job call;
 #     a bare `-s GITHUB_TOKEN` is rejected by the stub just as act rejects it for an empty environment value.
 #   - Every scratch repository handed to act has main as its current branch, independently of the host Git config.
 set -euo pipefail

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The server module's post-packages hook, which refuses an apply that would lock the user out of ssh, and the
-# sshd-keys-only check that it shares with djd doctor. Run it inside
-# the image; it needs sudo (the image's dayjobdoor user has it without a password) and bash.
+# sshd-keys-only check that server-pre-dotfiles and djd doctor run. Run it inside the image; it needs sudo (the
+# image's dayjobdoor user has it without a password) and bash.
 # usage: tests/server-hooks.sh
 #
 # Contract
@@ -34,7 +34,11 @@ stub_created=
 me=$(id -un)
 cleanup() {
     sudo rm -f "$dropin" "$managed_dropin"
-    if [ -n "$config_saved" ]; then sudo cp "$work/sshd_config.orig" "$sshd_config"; else sudo rm -f "$sshd_config"; fi
+    if [ -n "$config_saved" ]; then
+        sudo cp "$work/sshd_config.orig" "$sshd_config"
+    elif [ -n "$config_written" ]; then
+        sudo rm -f "$sshd_config"
+    fi
     if [ -n "$stub_created" ]; then sudo rm -f "$sshd_stub"; fi
     sudo gpasswd -d "$me" docker >/dev/null 2>&1 || true
     rm -rf "$work"
@@ -146,6 +150,7 @@ if sudo test -f "$sshd_config"; then
     sudo cp "$sshd_config" "$work/sshd_config.orig"
     config_saved=1
 fi
+config_written=1
 printf 'Include /etc/ssh/sshd_config.d/*.conf\n' | sudo tee "$sshd_config" >/dev/null
 printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\n' | sudo tee "$managed_dropin" >/dev/null
 sudo tee "$sshd_stub" >/dev/null <<'EOF'

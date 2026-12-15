@@ -114,10 +114,10 @@ docker run --rm "$image" zsh -lc '
     [ -r "$f" ] || exit 1
     [ -r "${f:h}/zsh-job-queue/zsh-job-queue.zsh" ] || exit 2
     source $f
-    l=$(abbr list) || exit 6
-    grep -qxF "\"ll\"=\"ls -l\"" <<<"$l" || exit 3
-    grep -qxF "\"lh\"=\"xdg-open http://localhost:3000\"" <<<"$l" || exit 4
-    [ ! -e ~/.config/zsh/.functions ] || exit 5
+    l=$(abbr list) || exit 3
+    grep -qxF "\"ll\"=\"ls -l\"" <<<"$l" || exit 4
+    grep -qxF "\"lh\"=\"xdg-open http://localhost:3000\"" <<<"$l" || exit 5
+    [ ! -e ~/.config/zsh/.functions ] || exit 6
 '
 out=$(docker run --rm -t "$image" zsh -ic 'whence -w zsh-defer' | tr -d '\r') || true
 grep -q 'function' <<<"$out" || {
