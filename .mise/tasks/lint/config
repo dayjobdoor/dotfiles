@@ -23,10 +23,10 @@ mise tasks validate
 # loaded as well and checked a second time (mise has no way to select only the global ones)
 MISE_CONFIG_DIR="$PWD/mise-config" mise tasks validate
 # The mise release is pinned in several places that no bot bumps; they must name the same one (install.sh pins
-# none: it reads min_version). A pin whose line stops matching its sed would silently drop out of the comparison,
-# so every source must yield its count.
+# none: it reads min_version). A pin whose line stops matching its parser would silently drop out of the
+# comparison, so every source must yield its count.
 mise_pins=
-collect() { # source, expected number of pins, then the pins that the source's sed found
+collect() { # source, expected number of pins, then the pins that the source's parser found
     local from=$1 want=$2
     shift 2
     if [ $# -ne "$want" ]; then
@@ -61,17 +61,24 @@ if ! cmp -s home/.config/pi/agent/AGENTS.md home/.config/omp/profiles/god/agent/
     exit 1
 fi
 # maintenance.md keeps an extension that both agents load on one version; an npm pin is the only form both files
-# spell the same way, and an omp-only or git-pinned plugin has nothing to compare with
+# spell the same way, and an omp-only or git-pinned plugin has nothing to compare with. pi's names come from any
+# "npm:<name>" string, so a package whose line takes another form is still compared, and then fails.
+pi_names=$(grep -o '"npm:@*[^@"]*' home/.config/pi/agent/settings.json | cut -c6-)
 pi_pins=$(sed -n 's/^ *"npm:\(@*[^@"]*\)@\([^"]*\)",*$/\1 \2/p' home/.config/pi/agent/settings.json)
+[ -n "$pi_names" ] || {
+    echo "lint: no npm: packages found in home/.config/pi/agent/settings.json" >&2
+    exit 1
+}
 omp_pins=$(sed -n '/"dependencies"/,/}/s/^ *"\([^"]*\)": "\([^"]*\)",*$/\1 \2/p' home/.config/omp/profiles/god/plugins/package.json)
 [ -n "$omp_pins" ] || {
     echo "lint: no dependencies found in home/.config/omp/profiles/god/plugins/package.json" >&2
     exit 1
 }
 while IFS= read -r pin; do
-    grep -q "^${pin%% *} " <<<"$pi_pins" || continue
+    name=${pin%% *}
+    grep -qxF -- "$name" <<<"$pi_names" || continue
     grep -qxF -- "$pin" <<<"$pi_pins" || {
-        echo "lint: omp plugin ${pin% *}@${pin#* } has another version in home/.config/pi/agent/settings.json" >&2
+        echo "lint: omp plugin $name@${pin#* } has no equal pin in home/.config/pi/agent/settings.json" >&2
         exit 1
     }
 done <<<"$omp_pins"

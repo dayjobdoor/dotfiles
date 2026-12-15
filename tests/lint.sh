@@ -74,6 +74,16 @@ sed -i '0,/^\( *\)version: [0-9].*/s//\1version: 2000.1.1/' "$docs_wf"
 run_config
 [ "$rc" -ne 0 ] || fail "a mise-action pin that differs from min_version was accepted"
 cp "$work/docs.yaml" "$docs_wf"
+omp=home/.config/omp/profiles/god/plugins/package.json
+cp "$omp" "$work/package.json"
+sed -i 's/"dependencies": {/"dependencies": {\n    "omp-only-plugin": "1.0.0",/' "$omp"
+run_config
+[ "$rc" = 0 ] || fail "an omp plugin that pi does not load was refused: $(cat "$work/err")"
+cp "$work/package.json" "$omp"
+sed -i 's/"context-mode": "[^"]*"/"context-mode": "0.0.1"/' "$omp"
+run_config
+[ "$rc" -ne 0 ] || fail "an omp plugin pinned to another version than pi's was accepted"
+cp "$work/package.json" "$omp"
 
 mkdir "$work/workflow-bin"
 for tool in jactionlint hadolint shellcheck; do
