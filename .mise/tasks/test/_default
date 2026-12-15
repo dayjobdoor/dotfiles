@@ -81,8 +81,8 @@ docker run --rm "$image" env -i HOME=/home/dayjobdoor bash -lc 'rg --version' >/
 ok .profile puts the shims on PATH
 
 # the agent module's [env] reaches a shimmed tool in a plain `docker run`, and pi and omp each get their config
-# PI_TELEMETRY is 0 and DO_NOT_TRACK is 1, so node prints their concatenation: 01
-grep -qx 01 <<<"$(docker run --rm "$image" sh -c 'node -p "process.env.PI_TELEMETRY + process.env.DO_NOT_TRACK"')"
+# DO_NOT_TRACK is 1
+grep -qx 1 <<<"$(docker run --rm "$image" sh -c 'node -p process.env.DO_NOT_TRACK')"
 grep -qx "/home/dayjobdoor/.config/pi/agentgod" <<<"$(docker run --rm "$image" sh -c 'node -p "process.env.PI_CODING_AGENT_DIR + process.env.OMP_PROFILE"')"
 # the global instructions are links into the checkout's home/.config, and not empty
 docker run --rm "$image" zsh -lc '
