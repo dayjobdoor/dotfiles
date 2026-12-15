@@ -170,7 +170,7 @@ HackGen is the one `http:` tool: its release carries no digest for mise to check
 
 ### Update a pinned zsh plugin
 
-Each plugin in `home/.config/sheldon/plugins.toml` is pinned to a full commit with `rev`, and `lint:config` fails on a plugin without one. Set the newer commit in `rev`, then run `djd apply`: `hooks/sheldon-lock` runs `sheldon lock`, which fetches the commit and rewrites the lock that `djd doctor` checks.
+Each plugin in `home/.config/sheldon/plugins.toml` is pinned to a full commit with `rev`, and `lint:config` fails on a plugin without one. Set the newer commit in `rev`, run `mise run test` (the image build runs `sheldon lock`, which fetches the commit, and the test loads the plugins), then commit. On a machine, `djd apply` runs `hooks/sheldon-lock`, which rewrites the lock that `djd doctor` checks.
 
 ### Update the pinned agent extensions
 

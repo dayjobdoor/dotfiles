@@ -128,7 +128,7 @@ Some programs still write into `~` or into their config directory, and the repos
 
 ## The desktop apps each carry a trust anchor
 
-The desktop requires four apps. A failed install fails `mise bootstrap`, and `tests/desktop-apps.sh` checks each app in the image and in the VM test. The image test also starts Brave and Zen headless and opens a window for ghostty and Zed inside the RDP session. Wireshark, Obsidian, Vicinae, Ferdium and fusuma install as well. A failed install of any of them fails the apply too, so each comes from the Ubuntu archive, from Brave's repository, or from a release that mise verifies in the way the table says, and `tests/desktop-apps.sh` only checks that it is on `PATH` (and, except for fusuma, has a menu entry). No app installs through `curl | sh`.
+The desktop requires four apps. A failed install fails `mise bootstrap`, and `tests/desktop-apps.sh` checks each app in the image and in the VM test. The image test also starts Brave and Zen headless and opens a window for ghostty and Zed inside the RDP session. Wireshark, Obsidian, Vicinae, Ferdium and fusuma install as well. A failed install of any of them fails the apply too, so each comes from the Ubuntu archive, from Brave's repository, or from a release that mise verifies in the way the table says, and `tests/desktop-apps.sh` only checks that it is on `PATH` (and, except for fusuma, has a menu entry; Wireshark and Vicinae must also answer their version argument). No app installs through `curl | sh`.
 
 | App | Source | What proves the download |
 | --- | --- | --- |
