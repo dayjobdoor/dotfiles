@@ -13,9 +13,10 @@
 #     leave full without agent (exit 2), and unapplies a module even when it was not selected.
 #   - add and remove without a module, or with a word that is no module, exit 2 and say why ("name at least one
 #     module", "unknown module") and write nothing; list reads MISE_ENV and calls nothing.
+#   - Every module in `order` has a mise-config/config.<module>.toml, and every such file is in `order`.
 #
 # The task is run as a script with the variables mise's #USAGE parsing would hand it, so mise's own refusal of a
-# word outside the choices is not covered here; the last check only compares the #USAGE choices line with `order`.
+# word outside the choices is not covered here; a check only compares the #USAGE choices line with `order`.
 # `mise` is a stub on PATH: the real one would touch the machine.
 set -euo pipefail
 
@@ -220,5 +221,14 @@ want_selection list none
 choices=$(sed -n 's/^#USAGE   choices //p' "$task" | tr -d '"')
 canon=$(sed -n 's/^order=(\(.*\))$/\1/p' "$task")
 [ -n "$choices" ] && [ "$choices" = "$canon" ] || fail "usage choices '$choices' differ from order '$canon'"
+# mise ignores a MISE_ENV name that has no config file, so each module needs its file and each file its module
+files=
+for f in "$here"/../mise-config/config.*.toml; do
+    case $f in *.local.toml) continue ;; esac
+    f=${f##*/config.}
+    files+="${f%.toml}"$'\n'
+done
+[ "$(sort <<<"$files" | grep .)" = "$(tr ' ' '\n' <<<"$canon" | sort)" ] ||
+    fail "order '$canon' and the config.<module>.toml files differ: $(tr '\n' ' ' <<<"$files")"
 
 echo "djd-module: ok"

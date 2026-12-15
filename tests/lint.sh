@@ -9,7 +9,7 @@
 #     that differs from min_version. It accepts an omp plugin that pi does not load, and refuses an omp plugin whose
 #     version differs from pi's, also when pi's entry has another form than name@version (no version, or the
 #     object form), accepts an object-form entry with the same version, and refuses a pi settings.json with no
-#     npm: package.
+#     npm: package and a sheldon plugin without a full 40-character commit rev.
 #   - lint:workflows rejects a privileged release-installer token, also on a second release step, reads runner
 #     labels only from runner settings and not from a comment after one, and rejects a missing credential ignore
 #     pattern or a later negation that re-includes a secret.
@@ -224,6 +224,10 @@ rm mise-config/hooks/lint-fixture
 touch tests/lint-fixture.sh
 run_docs
 [ "$rc" -ne 0 ] || fail "a test script that no doc names and no task runs was accepted"
+# the fixture trips all three checks at once, so each must say so on its own
+for msg in 'docs/directory.md does not name tests/lint-fixture.sh' 'no task in .mise/tasks/ runs tests/lint-fixture.sh' 'the default list of .mise/tasks/test/offline misses tests/lint-fixture.sh'; do
+    grep -qF -- "$msg" "$work/err" || fail "lint:docs did not say: $msg"
+done
 rm tests/lint-fixture.sh
 
 echo "lint: ok"
