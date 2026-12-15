@@ -165,7 +165,7 @@ age = "latest"
 
 # secrets / SaaS CLIs (Go)
 doppler = "latest" # DopplerHQ/cli (Go)
-fnox = "latest"    # jdx/fnox (Rust)
+fnox = "latest"    # jdx/fnox (Rust; grouped here with the other secrets CLIs)
 stripe = "latest"  # stripe/stripe-cli (Go)
 flyctl = "latest"
 

@@ -10,3 +10,6 @@ blocks:
   - git
   - name
 date: '+%m/%d %y %T'
+# lsd's own default depth is unlimited, so `lsd --tree` would descend to the bottom
+recursion:
+  depth: 3

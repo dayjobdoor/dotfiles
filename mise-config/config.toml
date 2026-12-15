@@ -17,7 +17,7 @@ cache_prune_age = "1d"
 # mise's tool directories stay ahead of PATH entries that a shell adds after `mise activate`
 activate_aggressive = true
 # parallel tool installs, written out although 8 is mise's default, so that a changed default does not slow the
-# full module's about 180 tools
+# full module's about 170 tools
 jobs = 8
 # mise does not borrow the token that `gh auth login` stored in hosts.yml; set MISE_GITHUB_TOKEN where one is wanted
 github.gh_cli_tokens = false
@@ -156,7 +156,8 @@ login_shell = "zsh"
 pre-user = 'z=$(command -v zsh); u=$(id -un); [ "$(getent passwd "$u" | cut -d: -f7)" = "$z" ] || sudo chsh -s "$z" "$u"'
 # Symlink entries refuse real files; hooks/dotfile-conflicts moves them aside (dotfiles part only).
 pre-dotfiles = "~/.config/mise/hooks/dotfile-conflicts home"
-# final purges screen lockers, im-config and the pulseaudio daemon, makes xrdp TLS-only without root logins, and sets up
+# final purges screen lockers, im-config and the pulseaudio daemon, makes xrdp TLS-only without root logins, removes the
+# vnc-any and neutrinordp-any sessions, and sets up
 # the groups and the AppArmor profile of the desktop apps (hooks/desktop-final); then it fetches the zsh plugins that
 # sheldon names (hooks/sheldon-lock), which needs the tools phase to have installed sheldon.
 final = "~/.config/mise/hooks/desktop-final && ~/.config/mise/hooks/sheldon-lock"

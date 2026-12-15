@@ -64,8 +64,8 @@ add)
         echo "djd: secrets and agent are both selected: every agent tool on this machine sees the decrypted values. Keep this combination off sandboxes" >&2
     fi
     # every machine has xrdp (the desktop is part of the base); only the server module adds the firewall rules that
-    # limit 3389/tcp to loopback and private networks. In a container docker publishes the port (compose binds it to
-    # 127.0.0.1), so the warning does not apply there
+    # limit 3389/tcp to loopback and private networks. The warning is printed in a container too, where docker, not
+    # the host firewall, decides what the port is published on (compose binds it to 127.0.0.1)
     if [ -z "${on[server]:-}" ]; then
         echo "djd: without the server module RDP (3389/tcp) listens on every interface of this machine; the server module adds the firewall rules" >&2
     fi

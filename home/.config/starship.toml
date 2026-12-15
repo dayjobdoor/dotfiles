@@ -160,7 +160,7 @@ style = "fg:gray bg:dd"
 format = '[ $symbol($version)]($style bold)'
 
 [ruby]
-symbol = ' '
+symbol = ' '
 style = "fg:gray bg:dd"
 format = '[ $symbol($version)]($style bold)'
 
