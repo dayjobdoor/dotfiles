@@ -2,14 +2,14 @@
 
 What each release changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com). The versions are the GitHub releases, `X.Y.Z` tags that `tag.yaml` cuts after every green push run of CI on `main` ([release chain](docs/maintenance.md#release-chain)), so a change adds its entry under the next version, or under a new `Unreleased` heading until that release exists. Planned work is in [ROADMAP.md](ROADMAP.md).
 
-## Unreleased
+## 0.0.32 (2026-12-15)
 
 - pi: the agent module no longer sets `PI_TELEMETRY` or `enableInstallTelemetry`; pi 1.7.0 removed both, with its install telemetry.
 - Image: `djd-desktop-entrypoint` requires its USER argument (it defaulted to `dayjobdoor`); compose and `test:desktop` already pass it. `herdr-dev` stops the dev preset when a pane split fails.
-- Tests: `server-hooks` refuses a real checkout and restores the managed sshd drop-in; in 0.0.31, run on a server, it could delete the real one and take the user out of the `docker` group.
+- Tests: `server-hooks` refuses a real checkout and restores the managed sshd drop-in; since 0.0.16, run on a server, it could delete the real one, and since 0.0.8 take the user out of the `docker` group.
 - server: the post-packages hook always runs `usermod -aG docker`; its membership check matched any group name containing docker, so a user in a group such as `docker-users` was not added to `docker`.
 - Lint: `lint:config` compares every pi npm package by exact name, including one whose line is not `name@version`, and fails when pi lists none. It also fails on a zsh plugin without a full commit `rev`, and `lint:workflows` checks the token of every release step, not only that one uses `DJD_GITHUB_TOKEN`.
-- `djd doctor` reports an unreadable sheldon lock as `FAIL plugins` instead of stopping before its other checks. `mise run ci` passes a set `GITHUB_TOKEN` to act by name, so the value stays out of act's arguments.
+- `djd doctor` reports an unreadable sheldon lock as `FAIL plugins`; it printed `ok plugins`, because sed's read error went to stderr inside an `elif` condition, where `set -e` does not apply. `mise run ci` passes a set `GITHUB_TOKEN` to act by name, so the value stays out of act's arguments.
 
 ## 0.0.31 (2026-12-15)
 
