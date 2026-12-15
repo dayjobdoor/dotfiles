@@ -84,7 +84,10 @@ check_archive() {
         grep -qxF -- "$want" <<<"$list" || fail "$label: $want is missing from the archive:
 $list"
     done
-    for unwanted in age.txt .env .devcontainer/.env mise-config/miserc.local.toml mise-config/config.local.toml .secrets .env.production .vars token.local gh/hosts.yml rclone/rclone.conf auth.json key.pem id.key home/.config/pi/agent/models.json home/.config/omp/profiles/god/agent/models.yml gone.txt nested/.env nested/age.txt nested/.git/config sub/ sub/.env; do
+    for unwanted in age.txt .env .devcontainer/.env mise-config/miserc.local.toml mise-config/config.local.toml \
+        .secrets .env.production .vars token.local gh/hosts.yml rclone/rclone.conf auth.json key.pem id.key \
+        home/.config/pi/agent/models.json home/.config/omp/profiles/god/agent/models.yml gone.txt nested/.env \
+        nested/age.txt nested/.git/config sub/ sub/.env; do
         if grep -qxF -- "$unwanted" <<<"$list"; then fail "$label: $unwanted is in the archive"; fi
     done
 }

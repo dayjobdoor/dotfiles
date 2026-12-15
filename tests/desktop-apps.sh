@@ -107,24 +107,29 @@ launch_window() {
     echo "ok $app window (after ${elapsed}s)"
 }
 
+# sets entry to the first $id.desktop on the menu path, and fails unless its main Exec is a command
+check_entry() {
+    local d exec_cmd
+    entry=
+    for d in "${dirs[@]}"; do
+        if [ -f "$d/applications/$2.desktop" ]; then
+            entry="$d/applications/$2.desktop"
+            break
+        fi
+    done
+    [ -n "$entry" ] || fail "$1 has no $2.desktop menu entry"
+    # first word of the main Exec; field codes such as %U come after it
+    exec_cmd=$(main_exec "$entry")
+    exec_cmd=${exec_cmd%% *}
+    if ! command -v "$exec_cmd" >/dev/null; then fail "$entry: Exec '$exec_cmd' is not executable"; fi
+}
+
 checked=0
 while IFS='|' read -r cmd id; do
     command -v "$cmd" >/dev/null || fail "$cmd is not on PATH"
     # shims print their own error for a tool that is not installed, and exit non-zero; stdin is the app list
     if ! "$cmd" --version >/dev/null 2>&1 </dev/null; then fail "$cmd --version failed"; fi
-
-    entry=
-    for d in "${dirs[@]}"; do
-        if [ -f "$d/applications/$id.desktop" ]; then
-            entry="$d/applications/$id.desktop"
-            break
-        fi
-    done
-    [ -n "$entry" ] || fail "$cmd has no $id.desktop menu entry"
-    # first word of the main Exec; field codes such as %U come after it
-    exec_cmd=$(main_exec "$entry")
-    exec_cmd=${exec_cmd%% *}
-    if ! command -v "$exec_cmd" >/dev/null; then fail "$entry: Exec '$exec_cmd' is not executable"; fi
+    check_entry "$cmd" "$id"
     echo "ok $cmd"
     if [ "$launch" = 1 ]; then
         case $cmd in
@@ -143,19 +148,7 @@ extra_checked=0
 while IFS='|' read -r cmd id version; do
     command -v "$cmd" >/dev/null || fail "$cmd is not on PATH"
     if [ -n "$version" ] && ! "$cmd" "$version" >/dev/null 2>&1 </dev/null; then fail "$cmd $version failed"; fi
-    if [ -n "$id" ]; then
-        entry=
-        for d in "${dirs[@]}"; do
-            if [ -f "$d/applications/$id.desktop" ]; then
-                entry="$d/applications/$id.desktop"
-                break
-            fi
-        done
-        [ -n "$entry" ] || fail "$cmd has no $id.desktop menu entry"
-        exec_cmd=$(main_exec "$entry")
-        exec_cmd=${exec_cmd%% *}
-        if ! command -v "$exec_cmd" >/dev/null; then fail "$entry: Exec '$exec_cmd' is not executable"; fi
-    fi
+    if [ -n "$id" ]; then check_entry "$cmd" "$id"; fi
     echo "ok $cmd"
     extra_checked=$((extra_checked + 1))
 done <<<"$extras"

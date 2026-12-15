@@ -114,7 +114,7 @@ docker run --rm "$image" zsh -lc '
     [ -r "$f" ] || exit 1
     [ -r "${f:h}/zsh-job-queue/zsh-job-queue.zsh" ] || exit 2
     source $f
-    l=$(abbr list) || exit 3
+    l=$(abbr list) || exit 6
     grep -qxF "\"ll\"=\"ls -l\"" <<<"$l" || exit 3
     grep -qxF "\"lh\"=\"xdg-open http://localhost:3000\"" <<<"$l" || exit 4
     [ ! -e ~/.config/zsh/.functions ] || exit 5
@@ -139,7 +139,13 @@ ok interactive shells start silently
 
 # compinit leaves a dump that it still finds valid as old as it was, and a dump older than a day sends a start through
 # the slower full compinit; .zshrc refreshes its mtime, or every start after the first day would pay for it
-out=$(docker run --rm -t "$image" zsh -c 'zsh -ic true >/dev/null 2>&1; d=$HOME/.cache/zsh/zcompdump-$ZSH_VERSION; touch -d "2 days ago" $d; zsh -ic true >/dev/null 2>&1; [[ -n $(find $d -mmin -5) ]] && echo refreshed' | tr -d '\r') || true
+out=$(docker run --rm -t "$image" zsh -c '
+    zsh -ic true >/dev/null 2>&1
+    d=$HOME/.cache/zsh/zcompdump-$ZSH_VERSION
+    touch -d "2 days ago" $d
+    zsh -ic true >/dev/null 2>&1
+    [[ -n $(find $d -mmin -5) ]] && echo refreshed
+' | tr -d '\r') || true
 [ "$out" = refreshed ] || {
     echo "the compinit dump of a shell started after a day was not refreshed" >&2
     exit 1

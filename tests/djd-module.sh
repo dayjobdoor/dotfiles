@@ -109,6 +109,7 @@ run "" add agent server
 want_rc "add agent server" 0
 no_err "agent with server" 3389
 run server add agent
+want_rc "agent added to server" 0
 no_err "agent added to server" 3389
 
 # decrypted secrets next to the agent tools: allowed, with a warning whichever of the two arrives second
@@ -121,6 +122,7 @@ run secrets add agent
 want_rc "add agent to secrets" 0
 want_err "add agent to secrets" "decrypted values"
 run secrets add full
+want_rc "add full to secrets" 0
 want_err "add full to secrets" "decrypted values"
 new_home
 run "" add secrets
@@ -190,7 +192,8 @@ want_log "remove unselected secrets" 'unset|bootstrap unapply secrets --yes|env 
 new_home
 set_selection 'env = ["server"]'
 STUB_UNAPPLY_STATUS=1 run server remove server
-[ "$rc" != 0 ] || fail "failed unapply: exit 0"
+want_rc "failed unapply" 1
+want_log "failed unapply" 'unset|bootstrap unapply server --yes|none'
 no_log "failed unapply" "run djd:apply"
 
 # no module: nothing is written, nothing is called

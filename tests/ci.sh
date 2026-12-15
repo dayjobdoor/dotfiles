@@ -62,7 +62,8 @@ run_ci() {
     [ -z "$bad" ] || fail "$mode ran act on a non-main scratch branch: $bad"
 }
 
-run_ci dry-run 5
+workflows=(.github/workflows/*.yaml)
+run_ci dry-run "${#workflows[@]}"
 run_ci normal 1
 
 echo "ci: ok"

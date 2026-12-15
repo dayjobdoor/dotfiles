@@ -61,12 +61,18 @@ cat >>"$ci" <<'EOF'
         run: |
           cat <<'TEXT'
           uses: jdx/mise-action@not-a-pin
-          version: latest
+          version: 2000.1.1
           TEXT
 EOF
 run_config
 [ "$rc" = 0 ] || fail "a run block was parsed as a mise action version"
 cp "$work/ci.yaml" "$ci"
+docs_wf=.github/workflows/docs.yaml
+cp "$docs_wf" "$work/docs.yaml"
+sed -i '0,/^\( *\)version: [0-9].*/s//\1version: 2000.1.1/' "$docs_wf"
+run_config
+[ "$rc" -ne 0 ] || fail "a mise-action pin that differs from min_version was accepted"
+cp "$work/docs.yaml" "$docs_wf"
 
 mkdir "$work/workflow-bin"
 for tool in jactionlint hadolint shellcheck; do
@@ -93,6 +99,10 @@ sed -i 's/runs-on: ubuntu-26\.04/runs-on: ubuntu-24.04/' "$ci"
 run_workflows
 [ "$rc" -ne 0 ] || fail "an unmapped runs-on label was accepted"
 cp "$work/ci.yaml" "$ci"
+sed -i 's/runner: \[ubuntu-26\.04,/runner: [ubuntu-24.04,/' "$ci"
+run_workflows
+[ "$rc" -ne 0 ] || fail "an unmapped matrix runner label was accepted"
+cp "$work/ci.yaml" "$ci"
 push=.github/workflows/push.yaml
 cp "$push" "$work/push.yaml"
 sed -i 's/secrets\.DJD_GITHUB_TOKEN/secrets.GITHUB_TOKEN/g' "$push"
@@ -117,6 +127,7 @@ chmod +x "$work/shell-bin"/*
 rc=0
 env PATH="$work/shell-bin:/usr/bin:/bin" bash .mise/tasks/lint/shell >"$work/out" 2>"$work/err" || rc=$?
 [ "$rc" -ne 0 ] || fail "shell lint ignored a find failure and checked a partial tree"
+grep -q 'unreadable directory' "$work/err" || fail "shell lint failed for another reason than find: $(cat "$work/err")"
 
 run_docs() {
     rc=0

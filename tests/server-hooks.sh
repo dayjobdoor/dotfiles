@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The server module's post-packages hook: it refuses an apply that would lock the user out of ssh. Run it inside
+# The server module's post-packages hook, which refuses an apply that would lock the user out of ssh, and the
+# sshd-keys-only check that it shares with djd doctor. Run it inside
 # the image; it needs sudo (the image's dayjobdoor user has it without a password) and bash.
 # usage: tests/server-hooks.sh
 #
@@ -154,7 +155,6 @@ echo kbdinteractiveauthentication no
 echo permitrootlogin no
 EOF
 sudo chmod +x "$sshd_stub"
-stub_created=1
 run_keys_only() {
     rc=0
     bash "$keys_only" >"$work/out" 2>"$work/err" || rc=$?
@@ -163,6 +163,7 @@ run_keys_only
 want_rc "managed sshd drop-in" 0
 printf 'PasswordAuthentication yes\nKbdInteractiveAuthentication no\nPermitRootLogin no\n' | sudo tee "$managed_dropin" >/dev/null
 run_keys_only
-refused "corrupted sshd drop-in" "not keys-only"
+want_rc "corrupted sshd drop-in" 1
+want_err "corrupted sshd drop-in" "not keys-only"
 
 echo "server-hooks: ok"
