@@ -146,6 +146,7 @@ Each procedure runs on a machine where you trust the checkout.
 | Procedure | When | What changes |
 | --- | --- | --- |
 | [Update a pinned desktop app](#update-a-pinned-desktop-app) | Obsidian, Vicinae, Ferdium or HackGen has a newer release | `mise-config/config.toml` |
+| [Update a pinned zsh plugin](#update-a-pinned-zsh-plugin) | a plugin should move to a newer commit | `home/.config/sheldon/plugins.toml` |
 | [Update the pinned agent extensions](#update-the-pinned-agent-extensions) | a pi extension or omp plugin has a newer release | `home/.config/pi/agent/settings.json`, `home/.config/omp/profiles/god/plugins/package.json` |
 | [Update the pinned tools](#update-the-pinned-tools) | the repo's own tools should move | `.mise/mise.lock`, `.mise/locks/` |
 | [Raise the mise release](#raise-the-mise-release) | a newer mise is needed | every `min_version` and `jdx/mise-action` pin |
@@ -166,6 +167,10 @@ A plain `mise up` leaves an exact pin where it is, and `mise up --bump` followed
 HackGen is the one `http:` tool: its release carries no digest for mise to check, so its `version` and its single `checksum` (`shasum -a 256` of the zip) are changed together by hand.
 
 `mise up` and `djd update` print `Error getting latest version for http:hackgen: no latest version found`. It is not a failure: an `http:` tool has a URL and no release feed, so mise cannot ask it for a newer version. The other warning that `mise up` prints, `newer <tool> release ... ignored by minimum_release_age (3d)`, is the three-day rule at work; the release becomes eligible at the time the message gives.
+
+### Update a pinned zsh plugin
+
+Each plugin in `home/.config/sheldon/plugins.toml` is pinned to a full commit with `rev`, and `lint:config` fails on a plugin without one. Set the newer commit in `rev`, then run `djd apply`: `hooks/sheldon-lock` runs `sheldon lock`, which fetches the commit and rewrites the lock that `djd doctor` checks.
 
 ### Update the pinned agent extensions
 

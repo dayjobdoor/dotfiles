@@ -256,7 +256,7 @@ Repo tasks run through `mise run`; [repository tasks](docs/tech.md#repository-ta
 | [docs/directory.md](docs/directory.md) | reference | you need to know where a file lives, which names are allowed and which paths never enter the repository |
 | [docs/problems.md](docs/problems.md) | reference | something behaves oddly, or you judge a limit such as the RDP security |
 | [docs/references.md](docs/references.md) | reference | you look for a term, the documentation of a part, or the repository of a tool |
-| [docs/maintenance.md](docs/maintenance.md) | reference, how-to | you change a workflow, cut or retry a release, bump a pin (desktop apps, agent extensions, repo tools, the mise release) or harden the repository settings |
+| [docs/maintenance.md](docs/maintenance.md) | reference, how-to | you change a workflow, cut or retry a release, bump a pin (desktop apps, zsh plugins, agent extensions, repo tools, the mise release) or harden the repository settings |
 | [docs/testing.md](docs/testing.md) | reference, how-to | you change a test, need to know what a CI job proves, or run CI and the VM test locally |
 | [ROADMAP.md](ROADMAP.md) | plan | you look for planned work by horizon |
 | [CHANGELOG.md](CHANGELOG.md) | history | you want to know what a release changed |

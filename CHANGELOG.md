@@ -2,6 +2,10 @@
 
 What each release changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com). The versions are the GitHub releases, `X.Y.Z` tags that `tag.yaml` cuts after every green push run of CI on `main` ([release chain](docs/maintenance.md#release-chain)), so a change adds its entry under the next version, or under a new `Unreleased` heading until that release exists. Planned work is in [ROADMAP.md](ROADMAP.md).
 
+## Unreleased
+
+- Tests: `djd-module` checks that every module in the canonical order has its `config.<module>.toml` and the reverse (mise ignores a `MISE_ENV` name without a file), and `lint.sh` checks each branch of the `lint:docs` test-list check, the last sheldon plugin's `rev`, a reformatted mise pin, an unknown command in the docs, and the `*.yml` and missing-token branches of `lint:workflows`.
+
 ## 0.0.32 (2026-12-15)
 
 - pi: the agent module no longer sets `PI_TELEMETRY` or `enableInstallTelemetry`; pi 1.7.0 removed both, with its install telemetry.
