@@ -94,7 +94,8 @@ unpinned=$(awk '
     exit 1
 }
 # `mise run lint` runs the checks that [tasks.lint] lists by hand; a new file in .mise/tasks/lint/ must be listed too
-listed=$(sed -n '/^\[tasks\.lint\]/,/^\]/s/^ *"\(lint:[a-z]*\)",*$/\1/p' .mise/config.toml | sort)
+# the table runs to the next header, so a depends array that `mise fmt` puts on one line is read too
+listed=$(awk '/^\[/ { on = ($0 == "[tasks.lint]") } on' .mise/config.toml | grep -o '"lint:[^"]*"' | tr -d '"' | sort)
 present=$(for f in .mise/tasks/lint/*; do echo "lint:${f##*/}"; done | sort)
 [ "$listed" = "$present" ] || {
     echo "lint: [tasks.lint] in .mise/config.toml lists $(paste -sd' ' <<<"$listed"), but .mise/tasks/lint/ holds $(paste -sd' ' <<<"$present")" >&2
