@@ -7,7 +7,7 @@
 # Contract
 #   - No valid key in ~/.ssh/authorized_keys (missing file, empty file, only comments, malformed or truncated) exits 1.
 #   - A Port other than 22 in the effective sshd configuration, including an unreadable drop-in, exits 1. An sshd -T
-#     failure also exits 1 instead of treating missing output as port 22.
+#     failure, or an sshd -T output with no port line, also exits 1 instead of being taken as port 22.
 #   - Running as root exits 1: the module turns root login off.
 #   - None of those refusals adds the user to the docker group (the hook grants it only after its checks).
 #   - A valid key in authorized_keys or authorized_keys2, Port 22, and DJD_SKIP_SSH_CHECKS=1 without a key all exit 0,
@@ -122,6 +122,7 @@ printf '%s\n' "$key" >"$work/home/.ssh/authorized_keys"
 sudo tee "$sshd_stub" >/dev/null <<EOF
 #!/bin/sh
 [ ! -e "$work/sshd-fail" ] || exit 1
+[ ! -e "$work/sshd-noport" ] || exit 0
 port=\$(cat /etc/ssh/sshd_config.d/*.conf 2>/dev/null | awk 'tolower(\$1) == "port" { print \$2; exit }')
 echo "port \${port:-22}"
 EOF
@@ -138,6 +139,10 @@ sudo rm -f "$dropin"
 run
 refused "sshd -T failure" "sshd -T failed"
 rm "$work/sshd-fail"
+: >"$work/sshd-noport"
+run
+refused "no port in sshd -T" "no listening port"
+rm "$work/sshd-noport"
 
 # as root, with a key: the root-login rule alone refuses it
 rc=0
