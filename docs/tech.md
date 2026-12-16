@@ -72,14 +72,14 @@ A module is the file `mise-config/config.<module>.toml`. `djd module add` and `d
 
 What each module declares besides packages and tools, by `mise bootstrap` part:
 
-| Module | `files` | `services` and `firewall` | `repos` | Dotfile group | Login shell | Hooks | `[env]` |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| base | `/etc/locale.conf` with `C.UTF-8`, `90djd-conffiles` (`pre-packages`), `djd-electron` (an AppArmor profile) | | | `home` | `zsh` | `pre-user`, `pre-dotfiles`, `final` | `ZED_UPDATE_EXPLANATION` |
-| `agent` | | | | | | | npm and bun locations, `DO_NOT_TRACK`, `PI_CODING_AGENT_DIR`, `OMP_PROFILE`, `PI_CONFIG_DIR`, `PI_NATIVES_DIR` |
-| `server` | `10-djd.conf`, `daemon.json` | docker restarts when `daemon.json` changes, ufw rules | | | | `post-packages`, `pre-dotfiles` | |
-| `full` | | | | | | | |
-| `warp` | | | | | | | |
-| `secrets` | | | | | | | age ciphertext values, none committed today |
+| Module | `files` | `services` and `firewall` | Dotfile group | Login shell | Hooks | `[env]` |
+| --- | --- | --- | --- | --- | --- | --- |
+| base | `/etc/locale.conf` with `C.UTF-8`, `90djd-conffiles` (`pre-packages`), `djd-electron` (an AppArmor profile) | | `home` | `zsh` | `pre-user`, `pre-dotfiles`, `final` | `ZED_UPDATE_EXPLANATION` |
+| `agent` | | | | | | npm and bun locations, `DO_NOT_TRACK`, `PI_CODING_AGENT_DIR`, `OMP_PROFILE`, `PI_CONFIG_DIR`, `PI_NATIVES_DIR` |
+| `server` | `10-djd.conf`, `daemon.json` | docker restarts when `daemon.json` changes, ufw rules | | | `post-packages`, `pre-dotfiles` | |
+| `full` | | | | | | |
+| `warp` | | | | | | |
+| `secrets` | | | | | | age ciphertext values, none committed today |
 
 `full` declares only packages, tools, and the cargo and rust `[settings]`. `secrets` sets `experimental`, `age.key_file`, and `age.strict` in `[settings]`. The base also declares the apt source of Brave under `[bootstrap.apt.sources.brave-browser]`. `warp` declares only the apt source of Cloudflare under `[bootstrap.apt.sources.cloudflare-warp]` (suite `resolute`, one pinned key fingerprint) and the package `cloudflare-warp` (77 MB to download, 218 MB installed, 45 packages with its dependencies, WebKitGTK among them). It stays out of the image because a connected client takes over the routes and DNS of the machine, and a tunnel in a container needs `NET_ADMIN` and `/dev/net/tun`, which compose does not grant; `warp-svc` did start in a container, but no tunnel was tried there.
 
@@ -200,19 +200,18 @@ Repository tasks (`.mise/config.toml` and the files of `.mise/tasks/`):
 
 ## Bootstrap phases and hooks
 
-`mise bootstrap --help` documents the order (the `min_version` in `mise-config/config.toml` is the release that this repository follows). It applies the parts that the config declares in this order, and the `--only` and `--skip` flags take the part names. The table lists only the parts that this repository uses, with the hooks that run around them. It leaves out `accounts`, `plugins`, `compose`, the shell-activation, macOS and systemd-unit parts, and the `bootstrap` task, because the repository declares none of them. The row numbers are this table's own order, not mise's step numbers.
+`mise bootstrap --help` documents the order (the `min_version` in `mise-config/config.toml` is the release that this repository follows). It applies the parts that the config declares in this order, and the `--only` and `--skip` flags take the part names. The table lists only the parts that this repository uses, with the hooks that run around them. It leaves out `accounts`, `plugins`, `repos`, `compose`, the shell-activation, macOS and systemd-unit parts, and the `bootstrap` task, because the repository declares none of them. The row numbers are this table's own order, not mise's step numbers.
 
 | # | Part | Hook around it | Declared by | The hook does |
 | --- | --- | --- | --- | --- |
 | 1 | `files` with `phase = "pre-packages"` | | | |
 | 2 | `packages` | `post-packages`, right after | `server` | Runs `hooks/server-post-packages`. It refuses the apply, before step 3 writes the sshd drop-in, when the apply runs as root, when `~/.ssh/authorized_keys` (or `authorized_keys2`) holds no key, or when sshd listens on a port other than 22. Only after those checks does it add the user to the `docker` group. `DJD_SKIP_SSH_CHECKS=1` skips the refusals, and the hook still adds the user to the group. |
 | 3 | the other `files`, then `services`, then `firewall` | | | |
-| 4 | `repos` | | | |
-| 5 | `dotfiles` | `pre-dotfiles`, before | base | Run `hooks/dotfile-conflicts <group>` for the dotfile group `home`. It deletes a real file that equals its `/etc/skel` copy, and moves any other real file that a dotfile would replace to `<file>.djd-backup-<epoch>-<pid>`, where `<epoch>` is the time in seconds and `<pid>` is the process ID of the hook. |
-| 5 | `dotfiles` | `pre-dotfiles`, before | `server` | Runs `hooks/server-pre-dotfiles`, which fails the apply unless the sshd drop-in is in effect (`hooks/sshd-keys-only` makes the check, and `djd doctor` shares it). It also reloads sshd once per change of the drop-in. It runs after the base hook, so an apply that fails here can leave files moved aside. |
-| 6 | `user` (the login shell) | `pre-user`, before | base | Switches the login shell to zsh through sudo. |
-| 7 | `tools` | | | |
-| 8 | `final-hook` | `final` | base | Runs `hooks/desktop-final`, then `hooks/sheldon-lock` (`sheldon lock`, which fetches the zsh plugins at their pinned `rev`; it does nothing where sheldon is not installed yet). It purges the packages that break xrdp sessions (it waits up to 120 s for the dpkg lock), sets up the groups and the AppArmor profile of the desktop apps, makes xrdp TLS-only without root logins or generic proxy sessions, and restarts a running xrdp once per change (not while an RDP session is open, when it says so and the next apply tries again). |
+| 4 | `dotfiles` | `pre-dotfiles`, before | base | Run `hooks/dotfile-conflicts <group>` for the dotfile group `home`. It deletes a real file that equals its `/etc/skel` copy, and moves any other real file that a dotfile would replace to `<file>.djd-backup-<epoch>-<pid>`, where `<epoch>` is the time in seconds and `<pid>` is the process ID of the hook. |
+| 4 | `dotfiles` | `pre-dotfiles`, before | `server` | Runs `hooks/server-pre-dotfiles`, which fails the apply unless the sshd drop-in is in effect (`hooks/sshd-keys-only` makes the check, and `djd doctor` shares it). It also reloads sshd once per change of the drop-in. It runs after the base hook, so an apply that fails here can leave files moved aside. |
+| 5 | `user` (the login shell) | `pre-user`, before | base | Switches the login shell to zsh through sudo. |
+| 6 | `tools` | | | |
+| 7 | `final-hook` | `final` | base | Runs `hooks/desktop-final`, then `hooks/sheldon-lock` (`sheldon lock`, which fetches the zsh plugins at their pinned `rev`; it does nothing where sheldon is not installed yet). It purges the packages that break xrdp sessions (it waits up to 120 s for the dpkg lock), sets up the groups and the AppArmor profile of the desktop apps, makes xrdp TLS-only without root logins or generic proxy sessions, and restarts a running xrdp once per change (not while an RDP session is open, when it says so and the next apply tries again). |
 
 A standalone `mise dot apply` also runs the `pre-dotfiles` and `post-dotfiles` hooks. mise runs the hooks of every selected module in order, base first, and only when their part runs, so `djd apply --dry-run`, `--skip dotfiles`, and `--only` without `dotfiles` move no file. mise runs hooks and the `bootstrap` task on every run, so a hook must be safe to repeat. [architecture.md](architecture.md#hooks-live-in-the-module-that-needs-them) gives the reasons for each hook.
 

@@ -126,7 +126,7 @@ grep -q 'function' <<<"$out" || {
 ok sheldon plugins, zsh-abbr abbreviations
 
 # Every start is interactive, on a tty. Two caches are involved: the first zsh start fills the zsh init cache, so
-# its output is dropped (the plugins are bootstrap checkouts, not fetched at shell start). The second zsh start
+# its output is dropped (the image build ran `sheldon lock`, so a shell start fetches nothing). The second zsh start
 # reads that cache. The bash start fills its own, separate cache and is cold too, yet must be silent. Anything
 # printed is a broken init script.
 out=$(docker run --rm -t "$image" zsh -c 'zsh -ic true >/dev/null 2>&1; zsh -ic true; bash -ic true' | tr -d '\r')

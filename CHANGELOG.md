@@ -2,7 +2,7 @@
 
 What each release changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com). The versions are the GitHub releases, `X.Y.Z` tags that `tag.yaml` cuts after every green push run of CI on `main` ([release chain](docs/maintenance.md#release-chain)), so a change adds its entry under the next version, or under a new `Unreleased` heading until that release exists. Planned work is in [ROADMAP.md](ROADMAP.md).
 
-## Unreleased
+## 0.0.33 (2026-12-16)
 
 - Lint: `lint:config` fails when a check in `.mise/tasks/lint/` is missing from the `depends` of `[tasks.lint]` in `.mise/config.toml`, so `mise run lint` cannot skip it.
 - zsh: `.zshrc` no longer runs `setopt hist_expand auto_param_keys auto_param_slash list_types prompt_subst` or `autoload -Uz colors && colors`. A `.zshrc.local` that uses `$fg[...]` needs its own `autoload -Uz colors && colors`.
