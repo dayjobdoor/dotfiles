@@ -21,8 +21,10 @@ while read -r name requested _ bump _; do
         echo "bump:apps: mise printed '$bump' as the new version of $name, which is no version; its output has changed" >&2
         exit 1
     }
-    # the first version line below the tool's own table header, which is not one of its platform tables
+    # the first version line in the tool's own table, which mise writes before its platform tables; the next header
+    # ends the table, so a table without one changes nothing
     awk -v header="[tools.\"$name\"]" -v new="$bump" '
+        inside && /^\[/ { inside = 0 }
         $0 == header { inside = 1 }
         inside && /^version = / { sub(/"[^"]*"/, "\"" new "\""); inside = 0 }
         { print }' "$config" >"$config.new"
