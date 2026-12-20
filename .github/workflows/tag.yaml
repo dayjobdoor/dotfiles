@@ -97,7 +97,8 @@ jobs:
           if ! gh release view "$new_tag" >/dev/null 2>&1; then
             # --generate-notes lists pull requests, and a direct push to main has none
             tags=$(git tag -l '[0-9]*.[0-9]*.[0-9]*' --sort=v:refname)
-            prev=$(awk -v t="$new_tag" '!/^[0-9]+\.[0-9]+\.[0-9]+$/ {next} $0 == t {print p; exit} {p = $0}' <<<"$tags")
+            # ENVIRON, not -v: awk would read the \. of -v as an escape and turn it into any character
+            prev=$(re=$semver_pattern awk -v t="$new_tag" '$0 !~ ENVIRON["re"] {next} $0 == t {print p; exit} {p = $0}' <<<"$tags")
             {
               git log --no-merges --format='- %s (%h)' "${prev:+$prev..}$new_tag"
               printf '\nImages, once the Push to ghcr run finishes:\n\n'
