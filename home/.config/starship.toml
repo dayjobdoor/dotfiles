@@ -175,7 +175,7 @@ format = '[ $symbol${ram_pct}]($style bold)'
 [cmd_duration]
 style = "fg:navy bg:ddd"
 min_time = 4200
-format = '[$duration]($style bold)'
+format = '[ $duration]($style bold)'
 
 [localip]
 ssh_only = true
