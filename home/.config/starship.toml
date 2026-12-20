@@ -22,14 +22,11 @@ $hostname\
 [](fg:gray bg:navy)\
 $directory\
 [](fg:navy bg:dark)\
-$git_branch\
 $git_commit\
 $git_state\
 $git_metrics\
-$git_status\
 [](fg:dark bg:dd)\
 $fill\
-$mise\
 $nodejs\
 $rust\
 $golang\
@@ -43,7 +40,6 @@ $package\
 $time\
 $battery\
 $memory_usage\
-[](fg:ddd bg:ddd)\
 $cmd_duration\
 [](fg:ddd)\
 ${custom.jj}\
@@ -105,28 +101,6 @@ truncation_symbol = "…/"
 "Downloads" = "  "
 "Music" = "  "
 "Pictures" = "  "
-
-# git_branch and git_status are off because custom.jj (jj-starship) shows the repo state.
-[git_branch]
-symbol = " "
-style = "fg:dd bg:dark"
-format = '[ $symbol $branch ]($style bold)'
-disabled = true
-
-[git_status]
-style = "fg:dd bg:dark"
-format = '[($all_status$ahead_behind)]($style bold)'
-conflicted = "💥 "
-ahead = "🏎💨 "
-behind = "😰 "
-diverged = "😵 "
-untracked = "🌚 "
-stashed = "📦 "
-modified = "📝 "
-staged = '🔦 '
-renamed = "🏷 "
-deleted = "🗑 "
-disabled = true
 
 [nodejs]
 symbol = " "
@@ -212,14 +186,7 @@ format = '[@$localipv4]($style bold) '
 [docker_context]
 format = "[🐋$context](fg:blue bold) "
 
-[mise]
-# disabled: $health runs mise doctor, which is too slow for a prompt
-disabled = true
-symbol = "󰏗 "
-style = "fg:gray bg:dd"
-format = "[ $symbol$health]($style bold)"
-healthy_symbol = "✓"
-unhealthy_symbol = "⚠"
+# no $mise in format: its $health runs mise doctor, which is too slow for a prompt
 
 [character]
 success_symbol = "[♨︎ ](fg:green bold)"
@@ -239,6 +206,7 @@ variable = "DJD_ARCH"
 style = "bold gray"
 format = "[$env_value]($style bold) "
 
+# custom.jj replaces $git_branch and $git_status, which are not in format: jj-starship shows the repo state.
 [custom.jj]
 # `when` is not a test here: with shell = ["jj-starship"] the command is handed to jj-starship, which ignores
 # it and renders the whole segment, so a `when` command would run it twice. The segment is empty outside a repo.
