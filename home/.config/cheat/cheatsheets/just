@@ -16,8 +16,8 @@ set shell := ["bash", "-euc"]
 default:
     @just --list
 
-build target="debug":
-    cargo build --{{target}}
+build target="dev":
+    cargo build --profile {{target}}
 
 test *args:
     cargo test {{args}}

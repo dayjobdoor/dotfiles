@@ -13,5 +13,4 @@ zoxide query --list
 zoxide add <path>
 zoxide remove <path>
 
-# init (shell rc)
-eval "$(zoxide init zsh)"
+# init: .zshrc already runs it through _djd_init (cached)

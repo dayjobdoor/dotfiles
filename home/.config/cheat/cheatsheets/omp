@@ -21,7 +21,7 @@ omp config set prewalk.enabled false
 
 # in-session slash commands
 /model                  # roles view: assign role models
-/modelpreset switch deep   # deep | eco
+/modelpreset save <name>   # then /modelpreset switch <name>
 /advisor status
 /prewalk off
 /extended-context on

@@ -21,7 +21,7 @@ jj file untrack <path>
 jj file list -r @ <dir>
 
 # rebase / squash / abandon
-jj rebase -r <rev> -d <dest>
+jj rebase -r <rev> -o <dest>
 jj squash
 jj abandon <rev>
 

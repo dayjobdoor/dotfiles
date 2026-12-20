@@ -7,13 +7,13 @@ rg 'pattern'
 rg -i 'pattern'
 rg -w 'word'
 rg -F 'literal.string'
-rg -n -C 2 'pattern'
+rg -C 2 'pattern'
 
 # filter files
 rg -t py 'pattern'
 rg -g '*.toml' 'pattern'
 rg -g '!node_modules' 'pattern'
-rg --hidden --no-ignore 'pattern'
+rg --no-ignore 'pattern'   # --hidden and -n come from ripgrep/config
 
 # output
 rg -l 'pattern'

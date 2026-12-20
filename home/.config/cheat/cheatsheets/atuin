@@ -16,5 +16,4 @@ atuin login
 atuin sync
 atuin import auto
 
-# init (shell rc)
-eval "$(atuin init zsh)"
+# init: .zshrc already runs it through _djd_init (cached)
