@@ -5,10 +5,12 @@ What each release changed, newest first, in the style of [Keep a Changelog](http
 ## Unreleased
 
 - djd: `djd doctor` names the backup files as `*.djd-backup-<epoch>-<pid>`, as `djd apply` writes them, and `hooks/server-pre-dotfiles` no longer prints a systemctl error where there is no systemd.
-- Lint: `lint:config` reports a `[tasks.lint]` with no `lint:` entry instead of stopping silently.
+- Lint: `lint:config` reports a `[tasks.lint]` with no `lint:` entry instead of stopping silently, and reads a mise-action step whose `uses:` follows its name or is quoted; `lint:workflows` reads a matrix `- runs-on:` and a dockerignore negation indented with white space.
 - Tests: `tests/vm-checks.sh` reports the failing line of a check inside a function too (`set -E`).
-- Docs: README, architecture, tech, testing, problems, requirements and maintenance match the code (one published image, what the dockerignore leaves out, the no-sandbox entries of the image, omp-only skills).
-- Docs: the cheatsheets for just, jj, atuin, zoxide, delta, rg and omp match the tools and the shipped config.
+- Docs: README, architecture, tech, testing, problems, requirements, maintenance and references match the code (one published image, what the dockerignore leaves out, the no-sandbox entries of the image, omp-only skills, the Actions pins carry their releases).
+- Dotfiles: the cheatsheets for just, jj, atuin, zoxide, delta, rg and omp match the tools and the shipped config.
+- Config: the devcontainer drops its commented-out extensions and the remote-* extensions, which run on the UI side; starship and gh drop entries that were off or equal to the default, and starship puts a space before the command duration.
+- `bump:apps` no longer moves the version of the next tool when a tool's table has no version line.
 
 ## 0.0.33 (2026-12-16)
 

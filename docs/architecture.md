@@ -22,7 +22,7 @@ Editing a deployed file edits the checkout. Programs that write next to their co
 
 - From a checkout, `install.sh` makes `~/.dotfiles` a symlink to that checkout, but only when `~/.dotfiles` does not exist yet (a link that points nowhere counts as missing). When `~/.dotfiles` exists, `install.sh` says so and applies that tree, not the checkout it runs from.
 - From `curl | sh`, it clones into `~/.dotfiles`.
-- In the Docker build, the image first copies `install.sh`, the `djd` wrapper and `mise-config/` to `~/.dotfiles`, and it copies the tree minus `.devcontainer/Dockerfile.dockerignore` (docs, `.github`, the root Markdown files, `llms.txt`, `.git`, and the gitignored local and credential files) before its last pass.
+- In the Docker build, the image first copies `install.sh`, the `djd` wrapper and `mise-config/` to `~/.dotfiles`, and it copies the tree without what `.devcontainer/Dockerfile.dockerignore` excludes (docs, `.github`, the root Markdown files, VCS data and the local and credential files, among others) before its last pass.
 
 ```mermaid
 flowchart LR
@@ -157,7 +157,7 @@ Two facts explain the settings, and the probe results are in [problems.md](probl
 | --- | --- | --- | --- | --- |
 | First, pass one | `install.sh`, the `djd` wrapper, `mise-config/` | `--skip tools,dotfiles` | none | The maintainer scripts of apt packages, and the `apt-get purge` of the desktop final hook, run in the environment of the mise process, so they must not see the token. |
 | Second, pass one | the same files | `--only tools` | BuildKit secret `github_token`, as `MISE_GITHUB_TOKEN` | Only tools reach GitHub. |
-| Last, pass two, after `COPY . ~/.dotfiles` | the tree minus `Dockerfile.dockerignore` | `--only dotfiles` | none | An edit to dotfiles or tests then reuses the slow layers from the build cache. |
+| Last, pass two, after `COPY . ~/.dotfiles` | the tree without what `Dockerfile.dockerignore` excludes | `--only dotfiles` | none | An edit to dotfiles or tests then reuses the slow layers from the build cache. |
 
 The first `COPY` brings the `djd` wrapper along, because `install.sh` ends by running it.
 

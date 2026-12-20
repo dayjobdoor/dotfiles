@@ -54,7 +54,7 @@ The `test` task builds the image and then runs these steps in order. Each step u
 | 6 | Plugins and aliases | An alias that replaces a command is a mise `[shell_alias]` (`cat`, `tree`), and a shortcut (`ll`) is not. sheldon's pinned plugins are in the image, zsh-abbr's submodule zsh-job-queue is checked out, the abbreviations file loads, no `.functions` is left, and an interactive zsh has `zsh-defer`. |
 | 7 | Silent shells | Interactive zsh and bash start silently on a tty. The first zsh start fills the init cache, so the test drops its output. The second zsh start and a bash start must print nothing. A zsh start after the `compinit` dump was aged by two days must leave the dump fresh again, because `compinit` itself keeps a still-valid dump as old as it was and every start would take the slow full branch. |
 | 8 | Login banner | `zsh -lc` and `zsh -lic` output contain no `.zlogin` banner. With the banner tools stubbed to print distinct text, an interactive login shell that reads its commands from stdin prints exactly the two banners and the `.zlogout` farewell. |
-| 9 | Doctor, release and shell | `djd doctor` fails for an `os-release` that is not Ubuntu 26.04 and for a login shell that is not zsh, and prints `ok ubuntu` and `ok login-shell` again after each repair. |
+| 9 | Doctor, release and shell | `djd doctor` fails for an `os-release` that is not Ubuntu 26.04 and for a login shell that is not zsh, and prints `ok ubuntu` and `ok login-shell` again after the last repair. |
 | 10 | Doctor, sshd | The scenarios in the stub table below. |
 | 11 | Doctor, mise config | The `mise-config` scenario in the stub table below. |
 | 12 | Doctor, plugin lock | The `plugins` scenarios in the stub table below. |
