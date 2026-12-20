@@ -18,7 +18,7 @@ export PATH="$HOME/.local/bin:$PATH"
 export LC_ALL=C.UTF-8
 
 fail() {
-    echo "$1" >&2
+    echo "vm-checks: $1" >&2
     exit 1
 }
 ok() { echo "ok $*"; }
@@ -103,7 +103,7 @@ for unit in ssh.socket avahi-daemon xrdp docker; do
 done
 ok services
 in_group() { [[ " $(id -nG "$(id -un)") " == *" $1 "* ]]; }
-in_group docker
+in_group docker || fail "not in the docker group"
 ok docker group
 # the system locale stays English (pam_env reads /etc/default/locale, which 26.04 links to /etc/locale.conf); the
 # desktop session sets ja_JP.UTF-8 in ~/.xsession, and that locale has to exist
@@ -121,10 +121,7 @@ done
 ok xrdp runs with the hardened settings
 bash ~/.dotfiles/tests/desktop-apps.sh
 # plan covers packages, files, services and the firewall; doctor (above) covers the rest
-plan=$(mise bootstrap plan --detailed-exitcode 2>&1) || {
-    printf '%s\n' "$plan" >&2
-    exit 1
-}
+plan=$(mise bootstrap plan --detailed-exitcode 2>&1) || fail "bootstrap plan is not clean: $plan"
 ok converged
 
 # warp: the package starts its own systemd unit, and the daemon answers before anyone registers a device (a
@@ -132,10 +129,7 @@ ok converged
 # a failing warp-cli would otherwise vanish behind grep
 systemctl is-active --quiet warp-svc
 warp_status=$(warp-cli --accept-tos status 2>&1)
-grep -q 'Registration Missing' <<<"$warp_status" || {
-    printf '%s\n' "$warp_status" >&2
-    exit 1
-}
+grep -q 'Registration Missing' <<<"$warp_status" || fail "warp-cli status: $warp_status"
 ok warp-svc runs and waits for a registration
 
 # sshd keeps the first value it reads, so a drop-in that sorts before ours can turn passwords back on. apply
@@ -174,8 +168,8 @@ ok menu entries keep their sandbox
 
 # desktop-final puts the user in the groups that Wireshark captures through and fusuma reads input through. The Electron
 # profile (Obsidian, Ferdium) is loaded where AppArmor runs, and only that is checked: a kernel without it has nothing to load.
-in_group wireshark
-in_group input
+in_group wireshark || fail "not in the wireshark group"
+in_group input || fail "not in the input group"
 if [ -d /sys/kernel/security/apparmor ]; then
     sudo grep -q '^djd-obsidian ' /sys/kernel/security/apparmor/profiles
     sudo grep -q '^djd-ferdium ' /sys/kernel/security/apparmor/profiles
