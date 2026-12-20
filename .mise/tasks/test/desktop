@@ -16,12 +16,12 @@ net="djd-rdp-$$"
 server="djd-desktop-$$"
 client="djd-rdp-client-$$"
 control="djd-desktop-negotiate-$$"
-secret="djd-desktop-secret-$$"
+secret_container="djd-desktop-secret-$$"
 secret_dir=
 
 # shellcheck disable=SC2329 # invoked by the EXIT trap
 cleanup() {
-    docker rm -f "$server" "$client" "$control" "$secret" >/dev/null 2>&1 || true
+    docker rm -f "$server" "$client" "$control" "$secret_container" >/dev/null 2>&1 || true
     docker network rm "$net" >/dev/null 2>&1 || true
     # holds the test password; check_password_secret creates it, and a failed run must not leave it
     [ -z "$secret_dir" ] || rm -rf "$secret_dir"
@@ -228,16 +228,16 @@ check_password_secret() {
     printf 'djd-test-secret\n' >"$secret_dir/djd_rdp_password"
     status=$(docker run --rm --user root --entrypoint passwd "$image" -S dayjobdoor | awk '{print $2}')
     [ "$status" != P ] || fail "the image already has a password for dayjobdoor, so the secret check proves nothing"
-    docker create --name "$secret" --user root --entrypoint djd-desktop-entrypoint "$image" dayjobdoor >/dev/null
-    docker cp "$secret_dir" "$secret:/run/secrets" # /run/secrets does not exist in the image, so the directory becomes it
-    docker start "$secret" >/dev/null
+    docker create --name "$secret_container" --user root --entrypoint djd-desktop-entrypoint "$image" dayjobdoor >/dev/null
+    docker cp "$secret_dir" "$secret_container:/run/secrets" # /run/secrets does not exist in the image, so the directory becomes it
+    docker start "$secret_container" >/dev/null
     for _ in $(seq 20); do
-        status=$(docker exec "$secret" passwd -S dayjobdoor | awk '{print $2}')
+        status=$(docker exec "$secret_container" passwd -S dayjobdoor | awk '{print $2}')
         [ "$status" = P ] && break
         sleep 1
     done
     [ "$status" = P ] || fail "the entrypoint set no password from /run/secrets/djd_rdp_password"
-    docker rm -f "$secret" >/dev/null
+    docker rm -f "$secret_container" >/dev/null
     rm -rf "$secret_dir"
     docker run --rm --user root --entrypoint djd-desktop-entrypoint "$image" dayjobdoor >/dev/null 2>&1 || rc=$?
     [ "$rc" = 2 ] || fail "the entrypoint started without a password (exit $rc)"

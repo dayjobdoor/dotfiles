@@ -12,8 +12,8 @@
 #     server still runs, and is given up on after five runs in a row that each lasted under 30 s.
 #   - When the server never answers, one line goes to stderr (and nothing to stdout), pipewire starts but neither
 #     wireplumber nor pipewire-pulse does, and the desktop still starts.
-#   - A server that already answers (a VM's socket-activated one) gets no second server and no second wireplumber, and
-#     is left running when the session ends.
+#   - A server that already answers (a VM's socket-activated one) gets nothing started next to it (no second
+#     server, no wireplumber), and is left running when the session ends.
 #   - When the desktop exits, every process the script started ends and no wireplumber starts after that. While the
 #     desktop runs (a session that only disconnected) nothing ends. The script exits with the desktop's status.
 set -euo pipefail
