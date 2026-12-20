@@ -10,7 +10,7 @@ dropin=/etc/ssh/sshd_config.d/10-djd.conf
 # connection. The stamp limits the sudo reload to the first apply after the drop-in changed.
 stamp=${XDG_STATE_HOME:-$HOME/.local/state}/djd/sshd-dropin
 if [ "$dropin" -nt "$stamp" ]; then
-    if systemctl is-active -q ssh.service; then sudo systemctl reload ssh.service; fi
+    if systemctl is-active -q ssh.service 2>/dev/null; then sudo systemctl reload ssh.service; fi
     mkdir -p "${stamp%/*}"
     touch "$stamp"
 fi
