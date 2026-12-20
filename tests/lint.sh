@@ -3,19 +3,19 @@
 # no .git, and no linter, network, Docker daemon or repository history is needed.
 #
 # Contract
-#   - lint:secrets uses Git mode whenever .git exists, so a Git error cannot silently reduce the scan to files;
-#     a history-free copy still uses directory mode.
-#   - lint:config reads mise pins from action steps, not text printed by a run block, and refuses an action pin
-#     that differs from min_version. It accepts an omp plugin that pi does not load, and refuses an omp plugin whose
-#     version differs from pi's, also when pi's entry has another form than name@version (no version, or the
-#     object form), accepts an object-form entry with the same version, and refuses a pi settings.json with no
-#     npm: package. It refuses a sheldon plugin, the first or the last, without a full 40-character commit rev,
-#     a mise-action pin in another form (quoted), which would drop out of the comparison, and a file in
-#     .mise/tasks/lint/ that [tasks.lint] does not list.
+#   - lint:secrets uses Git mode whenever .git exists, a worktree's .git file included, so a Git error cannot
+#     silently reduce the scan to files; a history-free copy still uses directory mode.
+#   - lint:config reads mise pins from action steps, whether `uses:` follows the dash or the step's name and whether
+#     the action is quoted, not a dash-less `uses:` printed by a run block, and refuses an action pin that differs from min_version. It accepts an omp plugin
+#     that pi does not load, and refuses an omp plugin whose version differs from pi's, also when pi's entry has
+#     another form than name@version (no version, or the object form), accepts an object-form entry with the same
+#     version, and refuses a pi settings.json with no npm: package. It refuses a sheldon plugin, the first or the
+#     last, without a full 40-character commit rev, a mise-action pin in another form (quoted), which would drop
+#     out of the comparison, and a file in .mise/tasks/lint/ that [tasks.lint] does not list.
 #   - lint:workflows rejects a privileged release-installer token, also on a second release step, and a push.yaml
-#     with no installer token, reads runner labels only from runner settings and not from a comment after one,
-#     rejects a workflow named *.yml, and rejects a missing credential ignore pattern or a later negation that
-#     re-includes a secret.
+#     with no installer token, reads runner labels only from runner settings (a matrix `- runs-on:` included) and
+#     not from a comment after one, rejects a workflow named *.yml, and rejects a missing credential ignore pattern
+#     or a later negation that re-includes a secret, also one indented with blanks or a form feed.
 #   - lint:shell propagates a file-enumeration error instead of checking a partial list and succeeding.
 #   - lint:docs handles duplicate heading anchors, does not treat every http-prefixed path as a URL, checks
 #     path-like spans whose first directory is not in the checkout, and refuses a DJD_ variable that only the docs
@@ -33,7 +33,6 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 mkdir "$work/secrets-bin"
-printf '#!/bin/sh\necho "git repository is not readable" >&2\nexit 128\n' >"$work/secrets-bin/git"
 cat >"$work/secrets-bin/gitleaks" <<'EOF'
 #!/bin/sh
 [ "$1" = "$GITLEAKS_ALLOW" ]
@@ -44,10 +43,10 @@ run_secrets() {
     env PATH="$work/secrets-bin:/usr/bin:/bin" GITLEAKS_ALLOW="$1" \
         bash .mise/tasks/lint/secrets >"$work/out" 2>"$work/err" || rc=$?
 }
-mkdir .git
+touch .git
 run_secrets git
-[ "$rc" = 0 ] || fail "a Git error downgraded the history scan: $(cat "$work/err")"
-rmdir .git
+[ "$rc" = 0 ] || fail "a worktree's .git file did not select the history scan: $(cat "$work/err")"
+rm .git
 run_secrets dir
 [ "$rc" = 0 ] || fail "a history-free copy did not use directory mode: $(cat "$work/err")"
 
@@ -86,6 +85,20 @@ cp "$work/docs.yaml" "$docs_wf"
 sed -i '0,/^\( *\)version: \([0-9].*\)/s//\1version: "\2"/' "$docs_wf"
 run_config
 [ "$rc" -ne 0 ] || fail "a quoted mise-action pin dropped out of the comparison"
+cp "$work/docs.yaml" "$docs_wf"
+cat >>"$ci" <<'EOF'
+      - name: Set up mise with the name first
+        uses: jdx/mise-action@0000000000000000000000000000000000000000
+        with:
+          version: 2000.1.1
+EOF
+run_config
+[ "$rc" -ne 0 ] || fail "a mise-action step that names itself first dropped out of the comparison"
+cp "$work/ci.yaml" "$ci"
+sed -i '0,/^\( *\)- uses: jdx\/mise-action@\([^ ]*\)/s//\1- uses: "jdx\/mise-action@\2"/' "$docs_wf"
+sed -i '0,/^\( *\)version: [0-9].*/s//\1version: 2000.1.1/' "$docs_wf"
+run_config
+[ "$rc" -ne 0 ] || fail "a quoted mise-action step dropped out of the comparison"
 cp "$work/docs.yaml" "$docs_wf"
 omp=home/.config/omp/profiles/god/plugins/package.json
 cp "$omp" "$work/package.json"
@@ -168,6 +181,10 @@ sed -i 's/runner: \[ubuntu-26\.04,/runner: [ubuntu-24.04,/' "$ci"
 run_workflows
 [ "$rc" -ne 0 ] || fail "an unmapped matrix runner label was accepted"
 cp "$work/ci.yaml" "$ci"
+sed -i '0,/runner: \[ubuntu-26\.04, ubuntu-26\.04-arm\]/s//&\n        include:\n          - runs-on: ubuntu-24.04/' "$ci"
+run_workflows
+[ "$rc" -ne 0 ] || fail "an unmapped matrix include runs-on label was accepted"
+cp "$work/ci.yaml" "$ci"
 push=.github/workflows/push.yaml
 cp "$push" "$work/push.yaml"
 sed -i 's/secrets\.DJD_GITHUB_TOKEN/secrets.GITHUB_TOKEN/g' "$push"
@@ -194,6 +211,12 @@ printf '!**/age.txt\n' >>"$ignore"
 run_workflows
 [ "$rc" -ne 0 ] || fail "a later negation re-included age.txt without failing"
 cp "$work/dockerignore" "$ignore"
+for indent in '  ' '\f'; do
+    printf '%b!**/age.txt\n' "$indent" >>"$ignore"
+    run_workflows
+    [ "$rc" -ne 0 ] || fail "an indented negation ($indent) re-included age.txt without failing"
+    cp "$work/dockerignore" "$ignore"
+done
 
 mkdir "$work/shell-bin"
 for tool in shellcheck shfmt; do

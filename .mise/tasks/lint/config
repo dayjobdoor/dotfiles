@@ -39,11 +39,16 @@ collect() { # source, expected number of pins, then the pins that the source's p
     for f in .mise/config.toml mise-config/config.toml; do
         collect "$f" 1 $(sed -n 's/^min_version = "\(.*\)"$/\1/p' "$f")
     done
+    # a step's own keys sit at the column after its "- ", so `uses:` either follows the dash or starts a later line at
+    # that column; a deeper `uses:` without a dash is text inside a run block. The action may be quoted, as YAML allows.
+    # shellcheck disable=SC2016 # an awk program, not a shell expansion
+    steps='
+        /^[ \t]*-[ \t]+/ { match($0, /^[ \t]*-[ \t]+/); key_column = RLENGTH; mise_action = 0 }
+        { match($0, /^[ \t]*(-[ \t]+)?/) }
+        RLENGTH == key_column && substr($0, RLENGTH + 1) ~ /^uses:[ \t]*["\047]?jdx\/mise-action@/ { mise_action = 1; n++ }'
     for f in .github/workflows/*.yaml; do
-        count=$(awk '/^[ \t]*-[ \t]+uses:[ \t]*jdx\/mise-action@/ { n++ } END { print n + 0 }' "$f")
-        collect "$f" "$count" $(awk '
-            /^[ \t]*-[ \t]+/ { mise_action = 0 }
-            /^[ \t]*-[ \t]+uses:[ \t]*jdx\/mise-action@/ { mise_action = 1 }
+        count=$(awk "$steps"' END { print n + 0 }' "$f")
+        collect "$f" "$count" $(awk "$steps"'
             mise_action && $1 == "version:" && $2 ~ /^[0-9][0-9.]*$/ { print $2 }
         ' "$f")
     done
