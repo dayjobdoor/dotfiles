@@ -11,7 +11,7 @@ Jump to: [Start](#start), [Modules](#modules), [djd](#djd), [Remove](#remove), [
 
 - **One tool.** No chezmoi, Ansible or Stow. The repo is the global mise config, and every machine role is a mise config environment.
 - **Modules, not forks.** `agent`, `server`, `full`, `warp` and `secrets` add up per machine, on top of a base that includes the desktop, and come off again with `djd module remove`.
-- **Tested end to end.** CI builds the images on amd64 and arm64, logs in over RDP, and installs the base, the server module and the warp module into a fresh incus system container (incus runs Linux containers and VMs).
+- **Tested end to end.** CI builds the image on amd64 and arm64, logs in over RDP, and installs the base, the server module and the warp module into a fresh incus system container (incus runs Linux containers and VMs).
 - **Public by design.** Secrets are committed only as age ciphertext, workflows are audited by jactionlint and pinned to commits, and gitleaks scans the history in CI and the staged changes in an opt-in pre-commit hook.
 
 ## Start
@@ -25,7 +25,7 @@ Pick where it runs. All of them end in the same Ubuntu 26.04 machine with the ba
 | multipass (macOS, Windows, Linux) | a VM with the base and `server` | [multipass](#multipass) |
 | incus (Linux) | a system container with the base and `server` | [incus](#incus) |
 
-The VM recipes install the `server` module (sshd, firewall, docker) on a machine with systemd; the Docker image has no systemd and no `server` module. [architecture.md](docs/architecture.md#a-container-and-a-vm-differ-in-three-things-only) lists the three differences. Every target uses the user `dayjobdoor`; the VM recipes name the machine `vm` and compose names the container `container`. The desktop needs a password for RDP, and none is committed ([SECURITY.md](SECURITY.md#the-desktop)), so each recipe sets one.
+The VM recipes install the `server` module (sshd, firewall, docker) on a machine with systemd; the Docker image has no systemd and no `server` module. [architecture.md](docs/architecture.md#a-container-and-a-vm-differ-in-three-things-only) lists the three differences. Every target uses the user `dayjobdoor`; the VM recipes name the machine `vm` and compose sets the hostname `container`. The desktop needs a password for RDP, and none is committed ([SECURITY.md](SECURITY.md#the-desktop)), so each recipe sets one.
 
 ## Install on a machine
 
@@ -218,7 +218,7 @@ To install a fork, take `install.sh` from the fork and name the fork's clone URL
 curl -fsSL https://raw.githubusercontent.com/<you>/dotfiles/main/install.sh | DJD_REPO=https://github.com/<you>/dotfiles.git sh -s -- agent
 ```
 
-The fork has no GHCR images until it publishes a release. [Publish the first release](docs/maintenance.md#publish-the-first-release) lists the steps.
+The fork has no GHCR image until it publishes a release. [Publish the first release](docs/maintenance.md#publish-the-first-release) lists the steps.
 
 These places also matter:
 

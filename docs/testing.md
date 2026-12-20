@@ -12,7 +12,7 @@ flowchart LR
     imagejob["job image"] --> test["test"] & desktop["test:desktop"]
     test --> build["build"]
     desktop --> build
-    test --> offline["test:offline"] --> scripts["tests/*.sh, one container each"]
+    test --> offline["test:offline"] --> scripts["the offline tests in tests/, one container each"]
     test --> steps["image steps 2 to 18"]
     desktop --> apps["tests/desktop-apps.sh"]
     vmjob["job vm"] --> vm["test:vm"] --> vmchecks["tests/vm-checks.sh"] --> apps
@@ -46,7 +46,7 @@ The `test` task builds the image and then runs these steps in order. Each step u
 
 | # | Step | Must hold |
 | --- | --- | --- |
-| 1 | Offline tests | `mise run test:offline` passes (see the test map below). |
+| 1 | Offline tests | `.mise/tasks/test/offline` passes on the built image (see the test map below). |
 | 2 | Doctor | `djd doctor` passes and prints an `ok` line for each check that [requirements.md](requirements.md#what-done-looks-like) lists (`ubuntu` is the OS check), because a doctor that skipped a check would still exit 0. |
 | 3 | Tools on `PATH` | A plain `docker run` finds `rg` without a login shell, and the image holds no `~/.cache/mise/downloads-cas` (a second copy of every tool, 1.2 GB). |
 | 4 | `.profile` | `~/.profile` alone puts the shims on `PATH`, tested with `env -i`. |
@@ -124,7 +124,7 @@ The `test:desktop` task builds the image (a cached build after `test`) and start
 
 Outside the numbered stages, `check_no_proxy_modules` asserts that `xrdp.ini` in the server offers no `vnc-any` or `neutrinordp-any` session and still has its `[Xorg]` session; `hooks/desktop-final` removes the two generic sessions, which would let the login screen name any host and port.
 
-`tests/xsession-audio.sh` runs the real `~/.xsession` against stub daemons, in a container of its own through `test:offline` (so in `test` too). `test:desktop` does not run it again: it ran the same script on the same files in the desktop container, 30 s of a CI step of about 110 s, and its real-session counterpart is the wireplumber respawn of stage 6. It checks that:
+`tests/xsession-audio.sh` runs the real `~/.xsession` against stub daemons, in a container of its own through `test:offline` (so in `test` too). `test:desktop` does not run it again: it ran the same script on the same files in the desktop container, 30 s of a CI step of about 115 s, and its real-session counterpart is the wireplumber respawn of stage 6. It checks that:
 
 - The desktop starts without waiting for a server that is still starting.
 - wireplumber starts after the server answers and again after it dies.
@@ -139,7 +139,7 @@ It needs Linux, because it finds leftovers through `/proc`.
 
 ### vm, on amd64 and arm64
 
-The `test:vm` task starts a fresh Ubuntu 26.04 machine from `cloud-init/vm.yaml` up to its `# djd-install-below` line (the key import and the install below it are left out). In CI that is an incus system container (`images:ubuntu/26.04/cloud`). It pipes `install.sh` into `sh -s -- server warp` (the README's `server` install plus the warp module), with the tree under test as the clone source. Both the install and `tests/vm-checks.sh` run with `DJD_SKIP_SSH_CHECKS=1`, because the VM has no authorized key, which the server module's `post-packages` hook would otherwise refuse. Then `tests/vm-checks.sh` runs inside it. The script refuses to run unless `DJD_TEST_VM=1`, and exits 2 with a message that names `mise run test:vm`, because it changes the machine: ufw rules, an sshd drop-in, and module removals. Only `test:vm` sets the variable. `test:vm` names the VM `djd-test-<pid>-<random>`, and it waits for cloud-init for at most 900 s (`timeout 900` runs inside the VM). A timeout prints `vm: cloud-init did not finish within 900 s`, and a cloud-init failure prints `vm: cloud-init failed (exit N)` followed by `cloud-init status --long`. The EXIT trap of `tests/vm-checks.sh` removes the test container, its network, and the sshd guard drop-in, so a failed or interrupted run leaves none of them. The checks are:
+The `test:vm` task starts a fresh Ubuntu 26.04 machine from `cloud-init/vm.yaml` up to its `# djd-install-below` line (the key import and the install below it are left out). In CI that is an incus system container (`images:ubuntu/26.04/cloud`). It pipes `install.sh` into `sh -s -- server warp` (the README's `server` install plus the warp module), with the tree under test as the clone source. Both the install and `tests/vm-checks.sh` run with `DJD_SKIP_SSH_CHECKS=1`, because the VM has no authorized key, which the server module's `post-packages` hook would otherwise refuse. Then `tests/vm-checks.sh` runs inside it. The script refuses to run unless `DJD_TEST_VM=1`, and exits 2 with a message that names `mise run test:vm`, because it changes the machine: ufw rules, an sshd drop-in, and module removals. Only `test:vm` sets the variable. `test:vm` names the VM `djd-test-<pid>-<random>`, and it waits for cloud-init for at most 900 s (`timeout 900` runs inside the VM). A timeout prints `vm: cloud-init did not finish within 900 s`, and a cloud-init failure prints `vm: cloud-init failed (exit N)` followed by `cloud-init status --long`. The EXIT trap of `tests/vm-checks.sh` removes the test container, its network, and the hostile sshd drop-in, so a failed or interrupted run leaves none of them. The checks are:
 
 - `cloud-init/vm.yaml` passes the cloud-init schema check, as a whole.
 - `install.sh` cloned the repository rather than linking it.

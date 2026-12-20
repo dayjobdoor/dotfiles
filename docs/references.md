@@ -133,15 +133,15 @@ The `full` module's tools are listed in `mise-config/config.full.toml`, one per 
 
 ### GitHub Actions
 
-Every `uses:` in `.github/workflows/` is pinned to a commit; the table gives the release that the comment beside each pin names. Dependabot moves them, after a cooldown of seven days.
+Every `uses:` in `.github/workflows/` is pinned to a commit; the comment beside each pin names its release, and Dependabot moves the pin and the comment together, after a cooldown of seven days.
 
-| Action | Release |
-| --- | --- |
-| [actions/checkout](https://github.com/actions/checkout) | v7.0.1 |
-| [jdx/mise-action](https://github.com/jdx/mise-action) | v5.5.0 |
-| [docker/setup-buildx-action](https://github.com/docker/setup-buildx-action) | v4.4.1 |
-| [docker/login-action](https://github.com/docker/login-action) | v4.8.0 |
-| [docker/metadata-action](https://github.com/docker/metadata-action) | v6.2.0 |
-| [docker/build-push-action](https://github.com/docker/build-push-action) | v7.4.0 |
-| [actions/upload-artifact](https://github.com/actions/upload-artifact) | v7.0.2 |
-| [actions/download-artifact](https://github.com/actions/download-artifact) | v8.0.2 |
+| Action |
+| --- |
+| [actions/checkout](https://github.com/actions/checkout) |
+| [jdx/mise-action](https://github.com/jdx/mise-action) |
+| [docker/setup-buildx-action](https://github.com/docker/setup-buildx-action) |
+| [docker/login-action](https://github.com/docker/login-action) |
+| [docker/metadata-action](https://github.com/docker/metadata-action) |
+| [docker/build-push-action](https://github.com/docker/build-push-action) |
+| [actions/upload-artifact](https://github.com/actions/upload-artifact) |
+| [actions/download-artifact](https://github.com/actions/download-artifact) |

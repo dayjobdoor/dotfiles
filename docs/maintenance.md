@@ -9,7 +9,7 @@ Facts and procedures for the person who maintains the repository: the GitHub Act
 | `ci.yaml` | Pushes to `main`, pull requests, a weekly schedule, and `workflow_dispatch` | `contents: read` | Runs the jobs that [testing.md](testing.md#jobs-in-ciyaml) describes. |
 | `docs.yaml` | Pushes to `main` and pull requests that touch `docs/**`, `**/*.md`, or `llms.txt`, except `home/.config/pi/**` and `home/.config/omp/**` | `contents: read` | Runs two jobs. `lint-docs` runs `mise run lint:docs`, and `secrets` runs `mise run lint:secrets` (gitleaks over the whole history). Both check out with `fetch-depth: 0`, and `mise-action` installs only mise (`install: false`). `secrets` sets `MISE_LOCKED` and receives no token. It never releases. |
 | `tag.yaml` | A completed `ci.yaml` run on `main` | none at the top. The job has `contents: write`, `actions: write`, and `checks: read`. | Tags and releases a commit that passed, dispatches `push.yaml`, and waits for it. |
-| `push.yaml` | A semver tag push, or a dispatch on a tag (by `tag.yaml`, or by hand to retry a publish) | none at the top. `build-images` has `contents: read` and `packages: write`, and `merge` has `packages: write`. | Publishes the images to GHCR. |
+| `push.yaml` | A semver tag push, or a dispatch on a tag (by `tag.yaml`, or by hand to retry a publish) | none at the top. `build-images` has `contents: read` and `packages: write`, and `merge` has `packages: write`. | Publishes the image to GHCR. |
 | `full-weekly.yaml` | A weekly schedule and `workflow_dispatch` | `contents: read` | Builds the `full` image (the base with the desktop, plus `agent` and `full`; it ran out of runner disk once, so the first step prints `df -h /`), runs `djd doctor` in it, then runs `djd update` and `djd doctor` in it. It sits outside the release chain, so a red run never blocks a release. |
 
 `ci.yaml` skips a push or pull request that touches only `docs/**`, Markdown files, or `llms.txt`, except `DESIGN.md`, `home/.config/pi/**` and `home/.config/omp/**`. The instructions in those two trees (`AGENTS.md` and `RULES.md`) ship in the image and the image test checks them, so a change there runs CI, tags, and releases. `lint` checks `DESIGN.md`, so a change to it runs both `ci.yaml` and `docs.yaml`. `docs.yaml` takes the other side of the filter for everything else, so a docs-only change still gets `lint:docs`, which checks links, anchors, repo paths, commands, `DJD_` variables, and the test list, and a gitleaks scan, because a Markdown file can hold a key as well as any other.
@@ -227,7 +227,7 @@ This repository has released since 0.0.1; the steps below are for a fork or a ne
    docker buildx imagetools inspect ghcr.io/<owner>/dotfiles:latest
    ```
 
-   Both must list `linux/amd64` and `linux/arm64`, and two attestation entries that show as `unknown/unknown`. Then print the index annotations. The classic `docker manifest inspect` hides them:
+   The index must list `linux/amd64` and `linux/arm64`, and two attestation entries that show as `unknown/unknown`. Then print the index annotations. The classic `docker manifest inspect` hides them:
 
    ```sh
    docker buildx imagetools inspect --raw ghcr.io/<owner>/dotfiles:latest | jq .annotations

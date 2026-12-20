@@ -6,7 +6,7 @@ What the repository has to deliver, what it does not, and how you tell that a ma
 
 - Ubuntu 26.04 on amd64 and arm64. No macOS, WSL or other distribution is a target; a Mac appears only as the host of Docker, act and the VM tools.
 - One command takes a fresh machine to a known state: `install.sh` (or `curl | sh`) installs mise, and `mise bootstrap` does the rest. The same repository builds the Docker image and the VM.
-- Three targets drive it, smallest first: an agent sandbox (a disposable image or VM where coding agents run), a server (a VM that you reach over ssh or mDNS, with a firewall and docker), and a desktop (XFCE over RDP with Japanese input).
+- Every machine gets the base, which includes the desktop (XFCE over RDP with Japanese input); a module adds a role on top, smallest first: an agent sandbox (a disposable image or VM where coding agents run) and a server (a VM that you reach over ssh or mDNS, with a firewall and docker).
 
 ## What ships
 

@@ -2,6 +2,14 @@
 
 What each release changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com). The versions are the GitHub releases, `X.Y.Z` tags that `tag.yaml` cuts after every green push run of CI on `main` ([release chain](docs/maintenance.md#release-chain)), so a change adds its entry under the next version, or under a new `Unreleased` heading until that release exists. Planned work is in [ROADMAP.md](ROADMAP.md).
 
+## Unreleased
+
+- djd: `djd doctor` names the backup files as `*.djd-backup-<epoch>-<pid>`, as `djd apply` writes them, and `hooks/server-pre-dotfiles` no longer prints a systemctl error where there is no systemd.
+- Lint: `lint:config` reports a `[tasks.lint]` with no `lint:` entry instead of stopping silently.
+- Tests: `tests/vm-checks.sh` reports the failing line of a check inside a function too (`set -E`).
+- Docs: README, architecture, tech, testing, problems, requirements and maintenance match the code (one published image, what the dockerignore leaves out, the no-sandbox entries of the image, omp-only skills).
+- Docs: the cheatsheets for just, jj, atuin, zoxide, delta, rg and omp match the tools and the shipped config.
+
 ## 0.0.33 (2026-12-16)
 
 - Lint: `lint:config` fails when a check in `.mise/tasks/lint/` is missing from the `depends` of `[tasks.lint]` in `.mise/config.toml`, so `mise run lint` cannot skip it.
