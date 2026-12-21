@@ -6,12 +6,12 @@
 #   - lint:secrets uses Git mode whenever .git exists, a worktree's .git file included, so a Git error cannot
 #     silently reduce the scan to files; a history-free copy still uses directory mode.
 #   - lint:config reads mise pins from action steps, whether `uses:` follows the dash or the step's name and whether
-#     the action is quoted, not a dash-less `uses:` printed by a run block, and refuses an action pin that differs from min_version. It accepts an omp plugin
-#     that pi does not load, and refuses an omp plugin whose version differs from pi's, also when pi's entry has
-#     another form than name@version (no version, or the object form), accepts an object-form entry with the same
-#     version, and refuses a pi settings.json with no npm: package. It refuses a sheldon plugin, the first or the
-#     last, without a full 40-character commit rev, a mise-action pin in another form (quoted), which would drop
-#     out of the comparison, and a file in .mise/tasks/lint/ that [tasks.lint] does not list.
+#     the action is quoted, not a dash-less `uses:` printed by a run block, and refuses an action pin that differs
+#     from min_version. It accepts an omp plugin that pi does not load, and refuses an omp plugin whose version
+#     differs from pi's, also when pi's entry has another form than name@version (no version, or the object form),
+#     accepts an object-form entry with the same version, and refuses a pi settings.json with no npm: package. It
+#     refuses a sheldon plugin, the first or the last, without a full 40-character commit rev, a quoted `version:`
+#     pin, which would drop out of the comparison, and a file in .mise/tasks/lint/ that [tasks.lint] does not list.
 #   - lint:workflows rejects a privileged release-installer token, also on a second release step, and a push.yaml
 #     with no installer token, reads runner labels only from runner settings (a matrix `- runs-on:` included) and
 #     not from a comment after one, rejects a workflow named *.yml, and rejects a missing credential ignore pattern

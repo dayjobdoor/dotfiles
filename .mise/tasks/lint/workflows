@@ -52,7 +52,7 @@ for pattern in '**/.env' '**/.env.*' '**/*.local.toml' '**/*.local' '**/age.txt'
 done
 # Docker uses the last matching rule, so a later negation can undo a required positive pattern above.
 while IFS= read -r pattern; do
-    # Docker trims every kind of white space (\f and \v too, which read keeps) before it looks for the "!"
+    # Docker trims every kind of white space (\f and \v too) before it looks for the "!"
     pattern=${pattern#"${pattern%%[![:space:]]*}"}
     case $pattern in
     '!**/.env.example' | '!home/.local') ;;
