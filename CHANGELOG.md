@@ -2,7 +2,7 @@
 
 What each release changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com). The versions are the GitHub releases, `X.Y.Z` tags that `tag.yaml` cuts after every green push run of CI on `main` ([release chain](docs/maintenance.md#release-chain)), so a change adds its entry under the next version, or under a new `Unreleased` heading until that release exists. Planned work is in [ROADMAP.md](ROADMAP.md).
 
-## Unreleased
+## 0.0.35 (2026-12-21)
 
 - djd: `djd doctor` names the backup files as `*.djd-backup-<epoch>-<pid>`, as `djd apply` writes them, and `hooks/server-pre-dotfiles` no longer prints a systemctl error where there is no systemd.
 - Lint: `lint:config` reports a `[tasks.lint]` with no `lint:` entry instead of stopping silently, and reads a mise-action step whose `uses:` follows its name or is quoted; `lint:workflows` reads a matrix `- runs-on:` and a dockerignore negation indented with white space.
@@ -11,6 +11,11 @@ What each release changed, newest first, in the style of [Keep a Changelog](http
 - Dotfiles: the cheatsheets for just, jj, atuin, zoxide, delta, rg and omp match the tools and the shipped config.
 - Config: the devcontainer drops its commented-out extensions and the remote-* extensions, which run on the UI side; starship and gh drop entries that were off or equal to the default, and starship puts a space before the command duration.
 - `bump:apps` no longer moves the version of the next tool when a tool's table has no version line.
+
+## 0.0.34 (2026-12-16)
+
+- Lint: `lint:config` reads `[tasks.lint]` by table, so a check whose name has a hyphen or a digit, or a `depends` that `mise fmt` puts on one line, no longer fails a correct config.
+- Tests: `server-hooks` covers an `sshd -T` output with no port line.
 
 ## 0.0.33 (2026-12-16)
 
