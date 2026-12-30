@@ -10,7 +10,7 @@ What each release changed, newest first, in the style of [Keep a Changelog](http
 
 ## 0.0.39 (2026-12-30)
 
-- full: `fortune` comes from Ubuntu's `fortune-mod`, so the login banner has a text. PyPI's `fortune` ships no cookies and printed an error at every login.
+- full: `fortune` comes from Ubuntu's `fortune-mod`, so the login banner has a text. PyPI's `fortune` ships no cookies and printed an error at every login. `djd update` leaves the old one installed on an existing machine; `mise uninstall --all pipx:fortune` removes it.
 - omp: the capnweb skill is described for Cap'n Web work only, not for any WebSocket, type error or review task.
 - Tests: `mise run test` checks in which shells `.zprofile` starts herdr.
 
