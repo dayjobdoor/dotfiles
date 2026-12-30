@@ -4,6 +4,8 @@
 # the Rust toolchains and cargo's home live under ~/.local/share (fixed, not XDG_DATA_HOME), not ~/.cargo and ~/.rustup
 rust.cargo_home = "~/.local/share/cargo"
 rust.rustup_home = "~/.local/share/rustup"
+# build from source: cargo-binstall tries the release binary first, and hurl's needs a library that 26.04 does not have
+cargo.binstall = false
 
 [bootstrap.packages]
 "apt:apt-utils" = "latest"
@@ -22,6 +24,8 @@ rust.rustup_home = "~/.local/share/rustup"
 "apt:libgdbm-compat-dev" = "latest"
 "apt:libncurses-dev" = "latest"     # libncurses5-dev is gone in 26.04
 "apt:libffi-dev" = "latest"
+"apt:libxml2-dev" = "latest"        # cargo:hurl
+"apt:libclang-dev" = "latest"       # cargo:hurl
 # network and system utilities
 "apt:net-tools" = "latest"
 "apt:nmap" = "latest"
@@ -278,7 +282,9 @@ lychee = "latest"
 yazi = "latest"
 
 # HTTP / markdown
-hurl = "latest"
+# built here: the release binary needs libxml2.so.2, and 26.04 has libxml2.so.16. RUSTUP_HOME repeats rust.rustup_home:
+# without it, an install that brings rust in the same run finds no toolchain
+"cargo:hurl" = { version = "latest", install_env = { RUSTUP_HOME = "{{ env.HOME }}/.local/share/rustup" } }
 railway = "latest"
 ast-grep = "latest"
 # htmlq = "latest"
@@ -418,7 +424,7 @@ maven = "latest"
 # =============================================================================
 # Other languages: niche runtimes
 # =============================================================================
-# dotnet = "latest" # linux: dotnet-install.sh rejects Ubuntu 26.04 ("Refer to: https://aka.ms/dotnet-os-lifecycle")
+# dotnet = "latest"
 # flutter = "latest"
 # php = "latest"
 # cocoapods = "latest"

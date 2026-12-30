@@ -66,7 +66,7 @@ A module is the file `mise-config/config.<module>.toml`. `djd module add` and `d
 | base, from `config.toml` | `ca-certificates curl git zsh sudo locales tzdata less vim unzip tree sqlite3 openssh-client gnupg fastfetch make`, and for the desktop `xfce4 xfce4-terminal xfce4-screenshooter xfce4-taskmanager xfce4-clipman-plugin xfce4-xkb-plugin xrdp xorgxrdp freerdp3-x11 pipewire pipewire-pulse wireplumber pipewire-module-xrdp pulseaudio-utils dbus-x11 fcitx5-mozc language-pack-ja language-pack-ja-base manpages-ja fonts-noto-cjk fonts-noto-color-emoji ghostty brave-browser libasound2t64 mesa-vulkan-drivers xsel xdotool wireshark apparmor libinput-tools libnss3 libgbm1 libcups2t64 libatk-bridge2.0-0t64 libatspi2.0-0t64 libxkbcommon0 libxss1 libxtst6 libsecret-1-0 libnotify4` | `usage starship zoxide fzf ripgrep fd bat lsd sd jq yq delta gh lazygit git-lfs jj jj-starship bottom micro herdr shellcheck shfmt sheldon`, and `zed` and `zen` from GitHub releases; `obsidian`, `vicinae` and `ferdium`, `github:` tools pinned to an exact version; `hackgen`, the HackGen NF font, an `http:` tool pinned to a version and a SHA-256; `ruby` and the gem `fusuma` | every machine, the Docker image included |
 | `agent` | `build-essential pkg-config libssl-dev` | `node` at the lts channel, `bun`, `python`, `uv`, `pi`, `omp`, `skills` | the Docker image, machines for agents |
 | `server` | `openssh-server avahi-daemon ufw docker.io docker-compose-v2 docker-buildx` | `lazydocker` | VMs |
-| `full`, which requires `agent` | 33 packages, counted in the section below | 171 tools | opt-in, and the weekly CI |
+| `full`, which requires `agent` | 35 packages, counted in the section below | 171 tools | opt-in, and the weekly CI |
 | `warp` | `cloudflare-warp`, from Cloudflare's apt repository | none | VMs and real hosts, never the Docker image |
 | `secrets` | none | none | machines you own, never sandboxes |
 
@@ -151,9 +151,9 @@ flowchart TD
 
 ### Size of the full module
 
-The `full` module has 33 apt packages. 21 are CLI packages, such as build libraries and network tools. 12 are GUI libraries and programs that no longer wait for a desktop selection, because the desktop is part of the base. They are GTK and WebKit development libraries, flatpak, and a terminal music stack (`mpd`, `mpc`, `ncmpcpp`). ruby comes from mise only, and sqlite3 and fastfetch come from the base apt list. dotnet is commented out because its installer rejects 26.04, and vegeta and taskctl install on amd64 only.
+The `full` module has 35 apt packages. 23 are CLI packages, such as build libraries and network tools. 12 are GUI libraries and programs that no longer wait for a desktop selection, because the desktop is part of the base. They are GTK and WebKit development libraries, flatpak, and a terminal music stack (`mpd`, `mpc`, `ncmpcpp`). ruby comes from mise only, and sqlite3 and fastfetch come from the base apt list. hurl is compiled with cargo during the install, because its release binary needs a libxml2 that 26.04 does not have. vegeta and taskctl install on amd64 only.
 
-These commands regenerate the counts. They print 171 tools and 33 apt packages.
+These commands regenerate the counts. They print 171 tools and 35 apt packages.
 
 ```sh
 awk '/^\[tools\]/{t=1;next} /^\[/{t=0} t&&/^"?[a-z]/' mise-config/config.full.toml | wc -l
