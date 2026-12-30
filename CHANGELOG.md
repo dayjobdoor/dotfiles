@@ -2,7 +2,7 @@
 
 What each release changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com). The versions are the GitHub releases, `X.Y.Z` tags that `tag.yaml` cuts after every green push run of CI on `main` ([release chain](docs/maintenance.md#release-chain)), so a change adds its entry under the next version, or under a new `Unreleased` heading until that release exists. Planned work is in [ROADMAP.md](ROADMAP.md).
 
-## Unreleased
+## 0.0.37 (2026-12-30)
 
 - zsh: forgit no longer defines its aliases (`ga`, `glo`, `gd` and about 25 more). Its commands run as `git forgit add`, `git forgit log` and so on.
 - Docs: SECURITY.md shows the `models.json` that pi's default model needs.
