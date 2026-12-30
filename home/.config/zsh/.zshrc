@@ -112,9 +112,10 @@ zstyle ':completion:*:default' menu select=2
 # find commands installed since the shell started, without running rehash
 zstyle ':completion:*' rehash 1
 
-# not in a subshell: `$(cd dir && pwd)` would capture the listing
+# not in a subshell, a `-c` command (an agent's `zsh -ic 'cd dir; cmd'`) or a pipe: `$(cd dir && pwd)` and the like would
+# capture the listing
 chpwd() {
-    (( ZSH_SUBSHELL )) || command ls -la
+    if (( ! ZSH_SUBSHELL )) && [[ -t 1 && -z ${ZSH_EXECUTION_STRING-} ]]; then command ls -la; fi
 }
 
 [[ $CPUTYPE == x86_64 ]] && export DJD_ARCH=x86_64 # the arch badge of starship.toml
