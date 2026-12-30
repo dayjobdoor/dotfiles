@@ -51,6 +51,10 @@ jobs:
       - name: Doctor
         # djd:full is the image the previous step built on this runner, not a pulled one
         run: docker run --rm djd:full djd doctor # jactionlint ignore=unpinned-images
+      - name: Start hurl
+        # doctor starts no tool, so this job stayed green while hurl could not load its libxml2. It is linked against
+        # Ubuntu's library, which is why it is the one tool started here
+        run: docker run --rm djd:full zsh -lc 'hurl --version' # jactionlint ignore=unpinned-images
       - name: Update
         env:
           MISE_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
