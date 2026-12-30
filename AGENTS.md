@@ -20,7 +20,7 @@ Without trusting the repo on the host, the task files run directly, and lint run
 ```sh
 export GITHUB_TOKEN=   # empty builds anonymously; or a token with no scopes (SECURITY.md#github-tokens). Never `gh auth token`
 bash .mise/tasks/lint/docs   # needs only bash; docs links, anchors, paths and commands
-.mise/tasks/test/offline     # the offline tests on an existing djd:latest
+.mise/tasks/test/offline     # the offline tests on an existing djd:latest, or only the ones named after it
 .mise/tasks/build && .mise/tasks/test/_default
 .mise/tasks/build && .mise/tasks/test/desktop
 .mise/tasks/test/vm   # incus or multipass

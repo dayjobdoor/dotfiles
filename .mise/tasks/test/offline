@@ -7,6 +7,8 @@ trap 'echo "FAIL line $LINENO (exit $?): $BASH_COMMAND" >&2' ERR
 
 cd "$(dirname "$0")/../../.."
 image=${usage_image:-djd:latest}
+# run directly, the test names are the arguments (and the image is usage_image); mise passes its flags there too
+[ -n "${MISE_TASK_NAME:-}" ] || usage_test=${usage_test:-$*}
 read -ra tests <<<"${usage_test:-xsession-audio tree-check djd-module server-hooks ci desktop-config lint herdr-state}"
 
 # The tree is streamed in, so a fix is tested without rebuilding the image. One container per test: they share no
