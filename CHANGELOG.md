@@ -2,6 +2,11 @@
 
 What each release changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com). The versions are the GitHub releases, `X.Y.Z` tags that `tag.yaml` cuts after every green push run of CI on `main` ([release chain](docs/maintenance.md#release-chain)), so a change adds its entry under the next version, or under a new `Unreleased` heading until that release exists. Planned work is in [ROADMAP.md](ROADMAP.md).
 
+## 0.0.38 (2026-12-30)
+
+- zsh: `cd` in `zsh -ic 'cd dir; cmd'`, or with the output in a pipe, no longer prints the `ls -la` listing. A `cd` typed at the prompt still does.
+- omp: the capnweb skill says that `Map`, `Set` and `RegExp` serialize from capnweb 0.13.0 on; it called `Map` unsupported.
+
 ## 0.0.37 (2026-12-30)
 
 - zsh: forgit no longer defines its aliases (`ga`, `glo`, `gd` and about 25 more). Its commands run as `git forgit add`, `git forgit log` and so on.
