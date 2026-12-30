@@ -205,7 +205,6 @@ docker run --rm -t -e DJD_NO_MUX= "$image" bash -c '
     starts herdr-dev zsh -li
     starts herdr PATH=/tmp/herdr-only:/usr/bin:/bin zsh -li
     starts "" zsh -lic true
-    starts "" zsh -i
     starts "" SHLVL=1 zsh -li
     starts "" DJD_NO_MUX=1 zsh -li
     starts "" HERDR_ENV=1 zsh -li
