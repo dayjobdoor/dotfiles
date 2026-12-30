@@ -9,7 +9,7 @@
 # commands run again.
 # The response IDs are those of herdr 0.9.5: .result.{workspace.workspace_id, tab.tab_id, root_pane.pane_id, pane.pane_id}
 # Environment: HERDR_DEV_CWD (cwd of the dev workspace, default ~/.dotfiles, else ~), HERDR_DEV_DATA (where tab 102 looks
-# for cat.txt, default ~). The login shell starts this unless DJD_NO_MUX is set (home/.config/zsh/.zprofile).
+# for cat.txt, default ~). The login shell starts this unless DJD_NO_MUX is non-empty (home/.config/zsh/.zprofile).
 set -eu
 
 case "${1:-}" in

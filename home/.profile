@@ -1,6 +1,6 @@
 # shellcheck shell=sh
 # Shared by bash and zsh (via .zshenv).
-# Keep it POSIX: zsh sources it under `emulate sh`. profile.local is the one escape hatch.
+# Keep it POSIX: zsh sources it under `emulate sh`, and with it profile.local, the per-machine additions at the end.
 
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
