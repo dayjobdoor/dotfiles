@@ -73,7 +73,6 @@ if [ "$FRESH" = 1 ]; then
 fi
 
 # 2) ensure the dev preset, tab by tab
-# ensure_dev_layout is called on the left of `||`, where set -e does not apply, so each creation is checked and returns 1
 if ! command -v jq >/dev/null 2>&1; then
     echo "herdr-dev: no jq, so the dev preset is skipped" >&2
 elif server_running; then
@@ -92,6 +91,7 @@ elif server_running; then
         printf '%s' "$out" | jq -er '.result.pane.pane_id'
     }
 
+    # called on the left of `||`, where set -e does not apply, so each creation is checked and returns 1
     ensure_dev_layout() {
         if [ "$FRESH" = 1 ]; then
             # the restored panes are bare shells (their commands died); wait one second for the restore to show,
