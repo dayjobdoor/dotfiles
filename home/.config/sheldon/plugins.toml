@@ -50,7 +50,7 @@ rev = "8b638f4765cabe41bf3e86196cfcce388daa9266"
 dir = "bin"
 apply = ["PATH"]
 
-# `git open`. Its plugin file only puts this directory on PATH, in front of the mise tools
+# `git open`. Its plugin file would put this directory on PATH in front of the mise tools; "PATH" puts it at the end
 [plugins.git-open]
 github = "paulirish/git-open"
 rev = "63c0e77aaf18b72c839b1113c1e2f9514413643b"
