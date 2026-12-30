@@ -184,7 +184,9 @@ ok login banner stays out of command output
 
 # .zprofile starts herdr in a plain login shell and in none of the shells it excludes: there herdr would take over the
 # terminal of an agent or an IDE. The stubs only leave a mark. The .zshrc of this ZDOTDIR exits, so no shell waits for
-# input. The image sets DJD_NO_MUX, which would hide every other condition, so it is emptied here.
+# input. The image sets DJD_NO_MUX, which would hide every other condition, so it is emptied here. Without it, herdr
+# would start in every login shell of a container, so the image must carry it.
+[ "$(docker run --rm "$image" printenv DJD_NO_MUX)" = 1 ]
 docker run --rm -t -e DJD_NO_MUX= "$image" bash -c '
     set -e
     mkdir /tmp/z /tmp/both /tmp/herdr-only
