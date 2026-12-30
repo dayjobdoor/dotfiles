@@ -2,7 +2,7 @@
 # Every plugin is pinned to a commit with `rev`, because a default branch would put whatever it holds that day into
 # shells that may see secrets. docs/maintenance.md#update-a-pinned-zsh-plugin has the update steps.
 # Sheldon checks out the submodules of a plugin at the commit that the plugin pins, so zsh-abbr brings its own
-# zsh-job-queue. A plugin loads in file order, and zsh-defer comes first because the others are sourced through it.
+# zsh-job-queue. A plugin loads in file order, and zsh-defer comes first because every plugin with "defer" is sourced through it.
 shell = "zsh"
 
 [templates]
