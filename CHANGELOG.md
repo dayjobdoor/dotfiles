@@ -2,6 +2,12 @@
 
 What each release changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com). The versions are the GitHub releases, `X.Y.Z` tags that `tag.yaml` cuts after every green push run of CI on `main` ([release chain](docs/maintenance.md#release-chain)), so a change adds its entry under the next version, or under a new `Unreleased` heading until that release exists. Planned work is in [ROADMAP.md](ROADMAP.md).
 
+## Unreleased
+
+- full: `hurl` starts again. It is compiled with cargo during the install, which takes a few minutes, because the release binary needs a libxml2 that Ubuntu 26.04 does not have. `libxml2-dev` and `libclang-dev` join the module for it, and `cargo.binstall = false` keeps every `cargo:` tool of the module on source builds. On an existing machine, `mise uninstall --all hurl` removes the broken one.
+- cheat: the yq sheet converts JSON to YAML with `-oy`, and the ax sheet names a selector where ax needs one.
+- Tests: `mise run test` checks that the image sets `DJD_NO_MUX=1`.
+
 ## 0.0.41 (2026-12-30)
 
 - zsh: git-open's directory comes after the mise tools on `PATH`, no longer in front of them. `git open` works as before.
