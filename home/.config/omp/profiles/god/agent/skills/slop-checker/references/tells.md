@@ -1,12 +1,10 @@
 # Extended tell reference
 
-## Notes
-
-Load this when the piece is slop-dense, an edit is contested, or the author asks why a phrase was flagged. Otherwise do not load it.
-
-## Overused AI lexicon
+## Plain-word swaps
 
 Swap for plain words or cut. Not banned outright — flagged for scrutiny. If the plain word is worse, keep the original.
+
+A word or phrase is a tell only if a catalog row in SKILL.md lists it. Every other entry here is a plain-language suggestion: report it as "plainer wording", never as an AI tell, because a synonym of an overused word is not evidence of anything [WP-SIGNS].
 
 ### Cut outright (filler, cliché, overclaim)
 
@@ -36,24 +34,6 @@ Swap for plain words or cut. Not banned outright — flagged for scrutiny. If th
 | myriad / plethora | many | many, or a number |
 | when it comes to | for, about | for |
 | that being said | but, still | but |
-
-## Structural tells beyond word choice
-
-- Uniform paragraph length: every paragraph 3–4 sentences. Vary it; some ideas need one sentence.
-- Uniform sentence length: no short sentences among the long ones, or vice versa. Rhythm needs contrast.
-- Every section opens with a definition: "X is a…". Sometimes, but not every time.
-- Bullet lists where prose is better: models default to lists. Use prose for argument, lists for genuinely parallel items.
-- Symmetrical hedging: "On one hand… on the other hand…" when the author actually has a view.
-- Excessive signposting: "First… Second… Finally…" on short passages that do not need it.
-- Bold-everywhere emphasis: bolding so many phrases that none stands out.
-- Em-dash overuse: em-dashes as the default connector in sentence after sentence. Vary with commas, colons, periods, parentheses. (Some authors dislike em-dashes entirely — check preference.)
-- Tidy false balance: presenting a "both sides" wrap-up on a question the piece already answered.
-
-## The validation questions
-
-For any flagged phrase, ask in order: 1. Does cutting it lose meaning? If yes, it may be content, not slop. Keep or reword to preserve the meaning. 2. Is it formula or choice? Would the author defend it, or did a pattern put it there? 3. Does it announce rather than deliver? Meta-commentary about the writing is almost always cuttable. 4. Does it add heat or light? Intensifiers and flourishes add heat. Cut heat, keep light. 5. Would a skeptical reader trust the sentence more or less without it? Optimize for trust.
-
-If a phrase survives all five, leave it.
 
 ## Calibration
 

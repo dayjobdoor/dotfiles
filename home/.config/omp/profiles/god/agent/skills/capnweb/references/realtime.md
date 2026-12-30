@@ -4,7 +4,7 @@
 
 Use WebSocket when the session is long-lived, the client and server both need to call each other, or the server must push callbacks through Cap'n Web. Keep one intentional root session per logical client, dispose it on logout/unmount/close, and give reconnection a bounded exponential backoff with jitter.
 
-Authenticate the session in-band or with a transport mechanism that is actually available in the target browser. Validate `Origin` when cross-origin access is not intentional. Configure native frame/payload limits in addition to Cap'n Web limits. Handle `close`, `error`, `onRpcBroken()`, cancellation, and server-side resource cleanup as one lifecycle.
+Authenticate the session in-band, never by cookie or ambient header [CW-SECURITY]. Validate `Origin` when cross-origin access is not intentional. Configure native frame/payload limits in addition to Cap'n Web limits. Handle `close`, `error`, `onRpcBroken()`, cancellation, and server-side resource cleanup as one lifecycle.
 
 Make reconnect-safe methods idempotent or attach request IDs. A reconnect can repeat a call after the caller lost the response; never assume “sent once” means “executed once”. Recreate session-scoped capabilities after reconnect and do not reuse broken stubs. Use pipelining for dependent calls, but do not enqueue unbounded work before applying authorization and quotas.
 

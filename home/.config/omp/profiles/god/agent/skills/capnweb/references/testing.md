@@ -29,22 +29,7 @@ Use behavior-focused tests. The official repository's [tests](https://github.com
 
 Prefer the project's existing test runner (Vitest is used by the upstream repository) and avoid coupling unit tests to private implementation details. Use a real transport for request-count assertions; mocks alone cannot prove framing, batching, or disposal. Keep fixtures deterministic and remove credentials from snapshots/logs.
 
-To exercise a local HTTP server from real browser/mobile clients without deploying, a public tunnel built on Cap'n Web such as the third-party `captun` package (`npx captun 3000`, programmatic `createCaptunTunnel`) forwards an HTTPS URL to a local port; keep auth enabled when exposing beyond localhost.
-
-When a test hangs:
-
-1. Check whether a batch promise was never explicitly awaited or disposed.
-2. Check whether server-side code is awaiting a client call over a one-shot HTTP batch; that direction cannot complete unless the protocol flow supports it.
-3. Check that the WebSocket/MessagePort transport rejects `receive()` on close.
-4. Check that a retained capability was duplicated before the delivering call completed.
-5. Check the selected runtime export and adapter version.
-
-When types fail:
-
-1. Inspect the installed `capnweb` declarations and export condition (`workerd`, `bun`, or default).
-2. Ensure the interface satisfies the package's recursive `RpcCompatible` constraints.
-3. Replace TypeScript `private` assumptions with `#private` only for runtime privacy; this is a design issue, not a type error fix.
-4. Add a minimal type fixture for the exact recursive/callback/promise shape before changing the public API.
+For a hanging test or a type failure, follow [doctor.md](doctor.md).
 
 ## Release gate
 

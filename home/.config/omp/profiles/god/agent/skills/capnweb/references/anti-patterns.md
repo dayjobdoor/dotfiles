@@ -1,6 +1,6 @@
 # Anti-patterns and best practices
 
-Use this list during design and review. Each item is a concrete Cap'n Web failure mode, not a generic style preference.
+Use this list when reviewing or auditing Cap'n Web code. Each item is a concrete Cap'n Web failure mode, not a generic style preference.
 
 ## NEVER list
 
@@ -12,7 +12,7 @@ Use this list during design and review. Each item is a concrete Cap'n Web failur
 - **NEVER retain a callback or stub without `.dup()`.** Parameter references are disposed after the call; later notifications will fail or silently target a released capability.
 - **NEVER rely on garbage collection for remote cleanup.** Dispose roots, returned targets, promises, callbacks, streams, and session resources explicitly.
 - **NEVER expose a broad unauthenticated root and “check auth later”.** Return a least-authority authenticated capability and enforce authorization on every sensitive operation.
-- **NEVER assume browser WebSocket headers/cookies provide the same authentication as HTTP.** Use in-band auth or a browser-compatible, tested mechanism.
+- **NEVER assume browser WebSocket headers/cookies provide the same authentication as HTTP.** Use in-band auth, never cookies or ambient headers [CW-SECURITY].
 - **NEVER treat SSE as a Cap'n Web transport.** SSE is one-way; use it as a separate notification channel beside RPC, with replay and idempotency.
 - **NEVER configure only Cap'n Web's message limit.** Native WebSocket, `ws`, Bun, proxy, and load-balancer buffering can exhaust memory before the library sees a complete message.
 - **NEVER log raw RPC payloads, tokens, remote errors, or stack traces in production.** RPC arguments may contain credentials, personal data, or capability-bearing objects.

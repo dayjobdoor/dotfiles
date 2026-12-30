@@ -31,6 +31,7 @@ Ask explicitly:
 - Is SSE being used only for one-way notifications, with replay and duplicate-event handling?
 - Which limit fires first: proxy/socket, Cap'n Web, application, or CPU budget?
 - Can a TypeScript-only declaration accidentally expose a runtime method or accept attacker-controlled data?
+- Can a parameter typed as data receive a callback or stub at runtime (type confusion)? Report that. The library already blocks `Object.prototype` members and strips `toJSON`, so prototype pollution through the RPC layer is not a finding [CW-SECURITY].
 
 ## Finding format
 

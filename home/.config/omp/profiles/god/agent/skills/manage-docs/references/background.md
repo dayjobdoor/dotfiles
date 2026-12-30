@@ -6,4 +6,4 @@ This catalog is not Diátaxis (tutorial / how-to / reference / explanation) or C
 - **Same-axis Gaps vs cross-axis drift.** Two CIs disagree → Gaps (write neither). Code says `--dry-run` default false and `docs/` says true → drift (`docs/` quotes runtime). Do not freeze both as two truths.
 - **One file, one decision.** Mixing "what ships" with "how it runs" or "how it looks" makes the next edit overwrite the wrong axis. `architecture.md` vs `directory.md` vs `tech.md` is that split (duties/flow vs names vs rejected options). Agent-only files split the same way: `AGENTS.md` decides how agents explore; `REVIEW.md` decides how an external reviewer reviews; neither restates intent docs.
 - **Omit empty catalog rows.** A filename with no owner/source looks like coverage; later sessions treat the stub as truth.
-- **Changelogs stay out.** History is mutable; intent docs are not a log.
+- **Changelogs stay out.** History belongs to version control and the changelog; intent docs state what is true now, not how it got there.
