@@ -2,6 +2,12 @@
 
 What each release changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com). The versions are the GitHub releases, `X.Y.Z` tags that `tag.yaml` cuts after every green push run of CI on `main` ([release chain](docs/maintenance.md#release-chain)), so a change adds its entry under the next version, or under a new `Unreleased` heading until that release exists. Planned work is in [ROADMAP.md](ROADMAP.md).
 
+## 0.0.39 (2026-12-30)
+
+- full: `fortune` comes from Ubuntu's `fortune-mod`, so the login banner has a text. PyPI's `fortune` ships no cookies and printed an error at every login.
+- omp: the capnweb skill is described for Cap'n Web work only, not for any WebSocket, type error or review task.
+- Tests: `mise run test` checks in which shells `.zprofile` starts herdr.
+
 ## 0.0.38 (2026-12-30)
 
 - zsh: `cd` in `zsh -ic 'cd dir; cmd'`, or with the output in a pipe, no longer prints the `ls -la` listing. A `cd` typed at the prompt still does.
