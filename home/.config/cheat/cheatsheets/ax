@@ -15,12 +15,12 @@ ax <url> '.card' --count
 # extract
 ax <url> '.card' --row 'title=a, href=a@href, id=@data-id'
 ax <url> 'table' --table --where 'Stars >= 30000'
-ax <url> --text
+ax <url> '.card' --text
 
 # read docs as markdown
 ax <url> --md --budget 800
 
-# paging / cache
-ax <url> --all
-ax <url> --json-envelope --offset <n>
-ax <url> --fresh
+# paging / cache (only with a selector)
+ax <url> '.card' --all
+ax <url> '.card' --json-envelope --offset <n>
+ax <url> '.card' --fresh

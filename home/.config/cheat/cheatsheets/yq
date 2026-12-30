@@ -13,7 +13,7 @@ yq -i 'del(.a.b)' file.yml
 
 # convert
 yq -o=json file.yml
-yq -P file.json              # json -> pretty yaml
+yq -oy file.json             # json -> yaml
 
 # merge
 yq '. *= load("other.yml")' file.yml
