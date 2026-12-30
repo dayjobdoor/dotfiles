@@ -182,6 +182,38 @@ BYE"
 '
 ok login banner stays out of command output
 
+# .zprofile starts herdr in a plain login shell and in none of the shells it excludes: there herdr would take over the
+# terminal of an agent or an IDE. The stubs only leave a mark. The .zshrc of this ZDOTDIR exits, so no shell waits for
+# input. The image sets DJD_NO_MUX, which would hide every other condition, so it is emptied here.
+docker run --rm -t -e DJD_NO_MUX= "$image" bash -c '
+    set -e
+    mkdir /tmp/z /tmp/both /tmp/herdr-only
+    ln -s ~/.config/zsh/.zprofile /tmp/z/.zprofile
+    echo exit >/tmp/z/.zshrc
+    printf "#!/bin/sh\necho herdr >>/tmp/started\n" | tee /tmp/both/herdr >/tmp/herdr-only/herdr
+    printf "#!/bin/sh\necho herdr-dev >>/tmp/started\n" >/tmp/both/herdr-dev
+    chmod +x /tmp/both/* /tmp/herdr-only/*
+    # starts <what .zprofile must start, or nothing> <env arguments and command>
+    starts() {
+        want=$1
+        shift
+        rm -f /tmp/started
+        env -u SHLVL -u TERM_PROGRAM -u HERDR_ENV ZDOTDIR=/tmp/z PATH=/tmp/both:/usr/bin:/bin "$@" || true
+        got=$(cat /tmp/started 2>/dev/null) || true
+        [ "$got" = "$want" ] || { echo "== $*: started \"$got\", want \"$want\"" >&2; exit 1; }
+    }
+    starts herdr-dev zsh -li
+    starts herdr PATH=/tmp/herdr-only:/usr/bin:/bin zsh -li
+    starts "" zsh -lic true
+    starts "" zsh -i
+    starts "" SHLVL=1 zsh -li
+    starts "" DJD_NO_MUX=1 zsh -li
+    starts "" HERDR_ENV=1 zsh -li
+    for t in Cursor Orca vscode herdr zed; do starts "" TERM_PROGRAM=$t zsh -li; done
+    starts "" zsh -li </dev/null
+'
+ok herdr starts only in a plain login shell
+
 # doctor's Ubuntu check and login shell, each broken on purpose and mended again, in one container; the module
 # checks that its hooks cannot make follow in containers of their own
 docker run --rm "$image" zsh -lc "$doctor_lib"'
