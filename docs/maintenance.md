@@ -148,6 +148,7 @@ Each procedure runs on a machine where you trust the checkout.
 | [Update a pinned desktop app](#update-a-pinned-desktop-app) | Obsidian, Vicinae, Ferdium or HackGen has a newer release | `mise-config/config.toml` |
 | [Update a pinned zsh plugin](#update-a-pinned-zsh-plugin) | a plugin should move to a newer commit | `home/.config/sheldon/plugins.toml` |
 | [Update the pinned agent extensions](#update-the-pinned-agent-extensions) | a pi extension or omp plugin has a newer release | `home/.config/pi/agent/settings.json`, `home/.config/omp/profiles/god/plugins/package.json` |
+| [Update the omp skills](#update-the-omp-skills) | a skill changed in budybye/dotfiles | `home/.config/omp/profiles/god/agent/skills/` |
 | [Update the pinned tools](#update-the-pinned-tools) | the repo's own tools should move | `.mise/mise.lock`, `.mise/locks/` |
 | [Raise the mise release](#raise-the-mise-release) | a newer mise is needed | every `min_version` and `jdx/mise-action` pin |
 | [Publish the first release](#publish-the-first-release) | a fork or a new copy | GitHub settings, GHCR |
@@ -180,6 +181,17 @@ The pi extensions are pinned in `home/.config/pi/agent/settings.json` (`npm:<nam
 2. For a git package, run `git ls-remote <url> HEAD` and take that commit, unless it is younger than three days; then take the newest commit that is not (`git log --before='3 days ago' -1`).
    Use the same package source in both agents: an npm version in pi and a git commit in omp would drift apart.
 3. Change the pin in both files, then start pi once with `PI_CODING_AGENT_DIR` set to an empty temporary directory (`pi -p hello`). It prints `installed <name>@<version>` for each package, and an unknown pin form stops it there.
+
+### Update the omp skills
+
+The skills in `home/.config/omp/profiles/god/agent/skills/` are copies. The source is the [skills directory of budybye/dotfiles](https://github.com/budybye/dotfiles/tree/main/home/dot_agents/skills), so change a skill there first: this copy overwrites an edit made here. Run it in this checkout, read the diff, and name the source commit that it prints in the commit message. A new skill needs an empty directory here first.
+
+```sh
+src=$(mktemp -d) && git clone -q --depth 1 https://github.com/budybye/dotfiles "$src" && git -C "$src" log -1 --format=%h &&
+    for s in home/.config/omp/profiles/god/agent/skills/*/; do
+        rsync -a --delete "$src/home/dot_agents/skills/$(basename "$s")/" "$s" || break
+    done
+```
 
 ### Update the pinned tools
 

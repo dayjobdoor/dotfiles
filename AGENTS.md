@@ -33,7 +33,7 @@ tests/tree.sh | docker run --rm -i -e GITHUB_TOKEN djd:latest zsh -lc 'mkdir /tm
 | --- | --- |
 | apt packages, tools, files every machine needs | `mise-config/config.toml` |
 | agent runtimes and CLIs, their env | `mise-config/config.agent.toml` |
-| pi and omp config: settings, instructions, extensions, skills | `home/.config/pi/`, `home/.config/omp/` (`home/.config/pi/agent/AGENTS.md` and `home/.config/omp/profiles/god/agent/RULES.md` stay identical; `lint:config` checks) |
+| pi and omp config: settings, instructions, extensions, skills | `home/.config/pi/`, `home/.config/omp/` (`home/.config/pi/agent/AGENTS.md` and `home/.config/omp/profiles/god/agent/RULES.md` stay identical; `lint:config` checks). The omp skills are copies: change them in budybye/dotfiles, then [copy them](docs/maintenance.md#update-the-omp-skills) |
 | ssh, firewall, docker | `mise-config/config.server.toml`, `mise-config/hooks/server-post-packages`, `server-pre-dotfiles` and `sshd-keys-only` |
 | XFCE, xrdp, Japanese input, ghostty, brave, zen, zed, HackGen NF, wireshark, obsidian, vicinae, ferdium, fusuma | `mise-config/config.toml` (the desktop is part of the base), `mise-config/hooks/desktop-final`, `home/` |
 | the Docker image, the desktop entrypoint, compose | `.devcontainer/` (the desktop password and the TLS key are handled in `desktop-entrypoint.sh`) |
