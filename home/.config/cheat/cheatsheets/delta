@@ -14,7 +14,7 @@ tags: [ diff, delta ]
 # one-off
 git diff | delta
 delta --side-by-side a.txt b.txt
-delta --list-themes
+delta --list-syntax-themes
 delta --show-syntax-themes
 
 # navigate between files/hunks in less (needs navigate = true; the shipped git config sets only line-numbers)
