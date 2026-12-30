@@ -2,6 +2,16 @@
 
 What each release changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com). The versions are the GitHub releases, `X.Y.Z` tags that `tag.yaml` cuts after every green push run of CI on `main` ([release chain](docs/maintenance.md#release-chain)), so a change adds its entry under the next version, or under a new `Unreleased` heading until that release exists. Planned work is in [ROADMAP.md](ROADMAP.md).
 
+## Unreleased
+
+- zsh: forgit no longer defines its aliases (`ga`, `glo`, `gd` and about 25 more). Its commands run as `git forgit add`, `git forgit log` and so on.
+- Docs: SECURITY.md shows the `models.json` that pi's default model needs.
+
+## 0.0.36 (2026-12-21)
+
+- git: the global ignore file matches only the swap files Vim writes (`.swp`, `.swo` and so on). The old patterns also matched names such as `_src/`, `_sdk/` and `.ssl/`, so `git add .` left them out without a word.
+- Docs: the README's Remove section names the shell and REPL histories, `.zshrc.local` and the pi and omp model lists among what stays.
+
 ## 0.0.35 (2026-12-21)
 
 - djd: `djd doctor` names the backup files as `*.djd-backup-<epoch>-<pid>`, as `djd apply` writes them, and `hooks/server-pre-dotfiles` no longer prints a systemctl error where there is no systemd.
