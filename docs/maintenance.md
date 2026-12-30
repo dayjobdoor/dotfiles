@@ -184,13 +184,18 @@ The pi extensions are pinned in `home/.config/pi/agent/settings.json` (`npm:<nam
 
 ### Update the omp skills
 
-The skills in `home/.config/omp/profiles/god/agent/skills/` are copies. The source is the [skills directory of budybye/dotfiles](https://github.com/budybye/dotfiles/tree/main/home/dot_agents/skills), so change a skill there first: this copy overwrites an edit made here. Run it in this checkout, read the diff, and name the source commit that it prints in the commit message. A new skill needs an empty directory here first.
+The skills in `home/.config/omp/profiles/god/agent/skills/` are copies. The source is the [skills directory of budybye/dotfiles](https://github.com/budybye/dotfiles/tree/main/home/dot_agents/skills), so change a skill there first: this copy overwrites an edit made here. Run it in this checkout, read the diff, and name the source commit that it prints in the commit message. A new skill needs an empty directory here first. It needs `rsync`, which only `full` installs on Ubuntu. It stops with an error at a skill that the source no longer has: delete or rename the directory here, then run it again.
 
 ```sh
-src=$(mktemp -d) && git clone -q --depth 1 https://github.com/budybye/dotfiles "$src" && git -C "$src" log -1 --format=%h &&
+(
+    set -e
+    src=$(mktemp -d)
+    git clone -q --depth 1 https://github.com/budybye/dotfiles "$src"
+    git -C "$src" log -1 --format=%h
     for s in home/.config/omp/profiles/god/agent/skills/*/; do
-        rsync -a --delete "$src/home/dot_agents/skills/$(basename "$s")/" "$s" || break
+        rsync -a --delete "$src/home/dot_agents/skills/$(basename "$s")/" "$s"
     done
+)
 ```
 
 ### Update the pinned tools

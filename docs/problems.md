@@ -154,6 +154,6 @@ These statements are open ends, not known failures.
 - The README recipes were not run as written: the multipass launch with its `chpasswd` block, and the incus `passwd` and RDP steps. `test:vm` runs the part above the `# djd-install-below` line of `cloud-init/vm.yaml` and the install.
 - The current `full` module was never installed whole on arm64: `full-weekly.yaml` runs on amd64 only, and the one arm64 install ([tech.md](tech.md#size-of-the-full-module)) covered 155 of the 181 tools of October 2026.
 - The startup time of the sheldon plugin set was not measured. The old set measured 102.5 ms.
-- `full-weekly.yaml` has no recorded disk use since the desktop moved into the base (`df -h /` runs only before the build): it failed every week from 2026-11-22 and on 2026-12-14, and passed on 2026-12-07 and 2026-12-08 ([times](maintenance.md#timeouts)).
+- `full-weekly.yaml` has no recorded disk use since the desktop moved into the base (`df -h /` runs only before the build; [times](maintenance.md#timeouts)).
 - A rebuilt image replaces a compose container, and the new one has none of the old container's files; this is compose's behavior and was not tested here.
 - The repository settings in [maintenance.md](maintenance.md#harden-the-repository-settings) are not applied.
