@@ -42,10 +42,13 @@ github = "olets/zsh-abbr"
 rev = "4facba32711875fb2049720a0f6d6d5c3b56b986"
 apply = ["defer"]
 
+# `git forgit add`, `git forgit log` and so on. Only its bin is on PATH, because forgit.plugin.zsh would add about 30
+# aliases (ga, glo, ...)
 [plugins.forgit]
 github = "wfxr/forgit"
 rev = "8b638f4765cabe41bf3e86196cfcce388daa9266"
-apply = ["defer"]
+dir = "bin"
+apply = ["PATH"]
 
 [plugins.git-open]
 github = "paulirish/git-open"
