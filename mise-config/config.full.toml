@@ -28,6 +28,8 @@ rust.rustup_home = "~/.local/share/rustup"
 "apt:rsyslog" = "latest"
 "apt:rsync" = "latest"
 "apt:command-not-found" = "latest"
+# for the banner in .zlogin; PyPI's fortune ships no cookies and aborts without FORTUNE_FILE
+"apt:fortune-mod" = "latest"
 # GUI libraries and programs
 "apt:flatpak" = "latest"
 "apt:libnss3-tools" = "latest"          # browser certificate stores (mkcert)
@@ -451,5 +453,4 @@ ffmpeg = "latest"   # C
 # joke tools
 "npm:cowsay" = "latest"
 "npm:figlet" = "latest"
-"pipx:fortune" = "latest"
 "pipx:lolcat" = "latest"

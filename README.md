@@ -156,7 +156,7 @@ For Docker, add two `iptables -I DOCKER-USER` rules, the ones in `.github/workfl
 | base | zsh, git, make, core CLI tools (ripgrep, fd, jq, gh, lazygit, jj, starship, herdr, …), dotfiles, and the desktop: XFCE over xrdp (TLS only, no root login) with an RDP client (xfreerdp3), audio redirection (PipeWire), Japanese input (fcitx5-mozc), Noto CJK and HackGen NF fonts, ghostty, Brave, Zen Browser and Zed (all four required), Wireshark, Obsidian, Vicinae, Ferdium and fusuma |
 | `agent` | node, bun, python, uv, build tools, the coding agents pi and omp (oh-my-pi), the `skills` CLI for agent skills, the global instructions of pi and omp (`AGENTS.md` for pi, `RULES.md` for omp), telemetry off |
 | `server` | openssh-server (keys only), avahi, ufw firewall (RDP from private networks only), docker (published ports on `127.0.0.1` by default); see [SECURITY.md](SECURITY.md#server-module) |
-| `full` | the whole personal toolbox (172 tools; plan for at least 10 GB of disk, an estimate that [tech.md](docs/tech.md#modules) explains); implies `agent` |
+| `full` | the whole personal toolbox (171 tools; plan for at least 10 GB of disk, an estimate that [tech.md](docs/tech.md#modules) explains); implies `agent` |
 | `warp` | Cloudflare WARP (`cloudflare-warp`, from Cloudflare's apt repository); for VMs and real hosts, not the container; register once with `warp-cli registration new` and `warp-cli connect` |
 | `secrets` | your age-encrypted environment secrets; only for machines you own |
 
