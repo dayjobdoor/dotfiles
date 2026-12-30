@@ -2,6 +2,12 @@
 
 What each release changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com). The versions are the GitHub releases, `X.Y.Z` tags that `tag.yaml` cuts after every green push run of CI on `main` ([release chain](docs/maintenance.md#release-chain)), so a change adds its entry under the next version, or under a new `Unreleased` heading until that release exists. Planned work is in [ROADMAP.md](ROADMAP.md).
 
+## 0.0.41 (2026-12-30)
+
+- zsh: git-open's directory comes after the mise tools on `PATH`, no longer in front of them. `git open` works as before.
+- cheat: the omp sheet no longer lists the xd devices, which omp 19.9.0 does not have.
+- Tests: `.mise/tasks/test/offline`, run directly, takes test names as arguments. It ignored them and ran every test.
+
 ## 0.0.40 (2026-12-30)
 
 - omp: the five skills (capnweb, manage-docs, slop-checker, testing-principles, t-wada-tdd) are now copies of the versions in budybye/dotfiles. Among the changes, capnweb no longer recommends the removed `@hono/node-ws`, and manage-docs knows all ten sections of DESIGN.md.
