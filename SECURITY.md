@@ -33,6 +33,31 @@ All of these are outside the repo or gitignored. The shell and git files are rea
 | `.devcontainer/.env` | Compose value `PASSWORD`, and `TUNNEL_TOKEN` if you use the optional tunnel in `compose.yaml`. A value exported in your shell wins over this file, so a stray `PASSWORD` in the environment becomes the RDP password. A devcontainer mounts the whole checkout, so an agent inside it can read this file. Put nothing else in it, and no GitHub or other tokens |
 | `~/.config/djd/age.txt` | age identity that decrypts the secrets module |
 
+The default model of pi belongs to the provider `sakura` (`home/.config/pi/agent/settings.json`) and exists only when `~/.config/pi/agent/models.json` defines that provider, so a new machine needs this file before pi can use its default. `sakura` is a custom provider behind a Cloudflare AI Gateway; replace the parts in angle brackets with your own:
+
+```json
+{
+  "providers": {
+    "sakura": {
+      "baseUrl": "https://gateway.ai.cloudflare.com/v1/<account-id>/<gateway>/custom-<provider-slug>/v1",
+      "api": "openai-completions",
+      "apiKey": "$CLOUDFLARE_API_KEY",
+      "models": [
+        {
+          "id": "preview/Kimi-K2.7-Code",
+          "reasoning": true,
+          "input": ["text", "image"],
+          "contextWindow": 262144,
+          "maxTokens": 32768
+        }
+      ]
+    }
+  }
+}
+```
+
+pi replaces `$CLOUDFLARE_API_KEY` with the value from its environment, so the key itself stays out of the file. Set it in `~/.config/djd/profile.local` or through the secrets module.
+
 ## age-encrypted secrets
 
 `mise-config/config.secrets.toml` is the one place where secret values are committed, and only as age ciphertext written by `djd secret set`.
