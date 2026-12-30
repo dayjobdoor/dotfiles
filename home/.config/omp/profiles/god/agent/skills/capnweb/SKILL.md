@@ -1,6 +1,6 @@
 ---
 name: capnweb
-description: Build, integrate, review, test, diagnose, and secure Cap'n Web JavaScript-native RPC systems and real-time integrations. Use whenever a task mentions capnweb, Cap'n Web, RpcTarget, RpcStub, RpcPromise, promise pipelining, remote object capabilities, newHttpBatchRpcSession, newWebSocketRpcSession, newMessagePortRpcSession, WebSocket/WS, SSE/EventSource alongside RPC, Cloudflare Workers RPC interoperability, Hono/@hono/capnweb, captun tunnels, TypeScript type errors, anti-patterns, best practices, doctor/diagnosis, or code/design review.
+description: Build, integrate, review, test, diagnose, and secure Cap'n Web JavaScript-native RPC systems and real-time integrations. Use whenever a task mentions capnweb, Cap'n Web, RpcTarget, RpcStub, RpcPromise, promise pipelining, remote object capabilities, newHttpBatchRpcSession, newWebSocketRpcSession, newMessagePortRpcSession, @hono/capnweb, or captun tunnels, and for WebSocket or SSE transports, Workers RPC interoperability, type errors, diagnosis, or code/design review of code that uses Cap'n Web. Not for WebSocket, type-error, or review tasks without Cap'n Web.
 ---
 
 # Cap'n Web
